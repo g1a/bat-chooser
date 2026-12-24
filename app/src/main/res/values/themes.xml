@@ -1,0 +1,6 @@
+<resources>
+    <!-- The window background matches the sky to avoid a flash at launch. -->
+    <style name="Theme.BatChooser" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night_sky</item>
+    </style>
+</resources>

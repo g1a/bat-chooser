@@ -74,8 +74,8 @@ The phone needs Android 8.0 (API 26) or newer.
 4. Studio writes `local.properties` with your SDK path. Do not commit it.
 5. Build with **Build > Assemble Project** (menu wording varies by version).
 6. Select your phone in the device list and press **Run**. You should see
-   "Hello World".
-7. To see the screen without a phone, open `MainActivity.kt` and switch to
+   a full-screen night sky.
+7. To see the screen without a phone, open `NightSky.kt` and switch to
    **Split** view for the Compose Preview.
 
 From a terminal:

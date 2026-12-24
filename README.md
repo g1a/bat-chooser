@@ -7,7 +7,7 @@ moon wanes, and when it is gone the bats gather around the first player.
 
 ## Status
 
-Only a "Hello World" skeleton exists so far. See [Plan.md](Plan.md) for the
+So far the app shows only a full-screen night sky. See [Plan.md](Plan.md) for the
 requirements and development plan.
 
 ## Building

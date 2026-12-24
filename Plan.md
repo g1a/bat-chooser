@@ -83,9 +83,10 @@ collects no data, shows no ads and has no in-app purchases.
 
 Each step includes unit tests where there is logic to test.
 
-- [ ] 1.1 **Full-screen night sky.** Replace Hello World with an immersive,
+- [x] 1.1 **Full-screen night sky.** Replace Hello World with an immersive,
   edge-to-edge, portrait-locked screen that stays awake, with a preview. Done
   when it fills the phone screen with no system bars.
+  *Phone check still pending: builds and lints, not yet run on a device.*
 - [ ] 1.2 **Placeholder graphics.** The sky should be a twilight grey. The
   full moon should be a near-white / light grey circle; the new moon should
   be a circle only slightly lighter than the sky. Trees should be a "Y" shape

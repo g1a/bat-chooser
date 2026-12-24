@@ -104,4 +104,13 @@ class FlockTest {
 
         assertTrue(flock.near(right) >= 4)
     }
+
+    @Test
+    fun everyBatJoinsTheSwarm() {
+        val flock = flock()
+        flock.hover(mapOf(0 to left, 1 to right))
+        repeat(5 * 60) { flock.update(1f / 60, mapOf(1 to right), swarm = true) }
+
+        assertEquals(flock.bats.size, flock.near(right))
+    }
 }

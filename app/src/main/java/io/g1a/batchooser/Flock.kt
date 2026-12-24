@@ -87,10 +87,13 @@ class Flock(private val random: Random, private val count: Int = 12) {
         this.height = height
     }
 
-    /** Flies on for [seconds], with some bats drawn to each of the [fingers]. */
-    fun update(seconds: Float, fingers: Map<Int, Point> = emptyMap()) {
+    /**
+     * Flies on for [seconds], with some bats drawn to each of the [fingers], or
+     * all of them if [swarm] is set.
+     */
+    fun update(seconds: Float, fingers: Map<Int, Point> = emptyMap(), swarm: Boolean = false) {
         if (flyers.isEmpty()) return
-        share(fingers)
+        share(fingers, swarm)
         owed += seconds.coerceIn(0f, MAX_FRAME)
         while (owed >= STEP) {
             flyers.forEach { bat ->
@@ -103,10 +106,14 @@ class Flock(private val random: Random, private val count: Int = 12) {
     }
 
     /** Gives each finger its share of bats, moving as few as possible. */
-    private fun share(fingers: Map<Int, Point>) {
+    private fun share(fingers: Map<Int, Point>, swarm: Boolean) {
         flyers.forEach { if (it.finger !in fingers) it.finger = null }
         if (fingers.isEmpty()) return
-        val each = ((count - ROAMERS) / fingers.size).coerceIn(1, PER_FINGER)
+        val each = if (swarm) {
+            count / fingers.size
+        } else {
+            ((count - ROAMERS) / fingers.size).coerceIn(1, PER_FINGER)
+        }
         fingers.keys.forEach { finger ->
             flyers.filter { it.finger == finger }.drop(each).forEach { it.finger = null }
         }

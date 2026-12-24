@@ -29,7 +29,7 @@ fun GameScreen() {
     }
     var moon by remember { mutableStateOf(Moon.Full) }
     var bats by remember { mutableStateOf(emptyList<Bat>()) }
-    var touches by remember { mutableStateOf(emptyMap<Int, Point>()) }
+    var markers by remember { mutableStateOf(emptyList<Point>()) }
 
     LaunchedEffect(game) {
         var last = withFrameNanos { it }
@@ -38,6 +38,7 @@ fun GameScreen() {
             game.tick((nanos - last) / 1e9f)
             last = nanos
             bats = game.bats
+            markers = game.candidates.values.toList()
             moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
     }
@@ -55,13 +56,13 @@ fun GameScreen() {
                                 it.pressed,
                             )
                         }
-                        touches = game.touches
+                        markers = game.candidates.values.toList()
                     }
                 }
             },
     ) {
         NightSky(moon = moon, bats = { bats })
-        TouchMarkers(touches.values)
+        TouchMarkers(markers)
     }
 }
 

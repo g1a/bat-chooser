@@ -44,4 +44,17 @@ class GameTest {
             assertEquals(ChooserState.Idle, game.state)
         }
     }
+
+    @Test
+    fun onlyTheChosenFingerStaysACandidate() {
+        game.pointer(0, Point(1f, 2f), pressed = true)
+        game.pointer(1, Point(3f, 4f), pressed = true)
+        assertEquals(setOf(0, 1), game.candidates.keys)
+
+        now += COUNTDOWN_MILLIS
+        game.tick()
+
+        val chosen = (game.state as ChooserState.Chosen).finger
+        assertEquals(setOf(chosen), game.candidates.keys)
+    }
 }

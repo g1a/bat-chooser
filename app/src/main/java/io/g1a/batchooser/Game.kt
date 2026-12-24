@@ -14,10 +14,14 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
 
     val bats: List<Bat> get() = flock.bats
 
-    /** The fingers still in the running, which draw the bats. */
-    private val candidates: Map<Int, Point>
+    /**
+     * The fingers still in the running, or just the chosen one. These are the
+     * ones to mark, and they draw the bats.
+     */
+    val candidates: Map<Int, Point>
         get() = when (val now = state) {
             is ChooserState.Countdown -> down.filterKeys { it in now.fingers }
+            is ChooserState.Chosen -> down.filterKeys { it == now.finger }
             else -> emptyMap()
         }
 
@@ -39,7 +43,7 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
     /** Call once per frame, with the time since the last one. */
     fun tick(seconds: Float = 0f) {
         send(ChooserEvent.Tick)
-        flock.update(seconds, candidates)
+        flock.update(seconds, candidates, swarm = state is ChooserState.Chosen)
     }
 
     private fun send(event: ChooserEvent) {

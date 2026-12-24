@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import kotlin.random.Random
 
 // Positions are fractions of the screen's width and height; sizes of its width.
 private val trees = listOf(
@@ -16,20 +19,12 @@ private val trees = listOf(
     Triple(0.72f, 0.99f, 0.26f),
     Triple(0.90f, 0.96f, 0.40f),
 )
-private val bats = listOf(
-    Triple(0.18f, 0.14f, 0.11f),
-    Triple(0.62f, 0.24f, 0.13f),
-    Triple(0.80f, 0.42f, 0.09f),
-    Triple(0.30f, 0.52f, 0.12f),
-    Triple(0.55f, 0.68f, 0.10f),
-)
-
 /** The background that fills the whole screen behind everything else. */
 @Composable
 fun NightSky(
     modifier: Modifier = Modifier,
     moon: Moon = Moon.Full,
-    seconds: () -> Float = { 0f },
+    bats: () -> List<Bat> = { emptyList() },
 ) {
     val full = colorResource(R.color.full_moon)
     val new = colorResource(R.color.new_moon)
@@ -42,20 +37,17 @@ fun NightSky(
             drawTree(tree, Offset(size.width * x, size.height * y), size.width * height)
         }
         // Read while drawing, so that a new frame only redraws.
-        val beats = seconds() * FLAPS_PER_SECOND
-        bats.forEachIndexed { i, (x, y, span) ->
-            val position = Point(size.width * x, size.height * y)
-            // Start each at a different point in the beat.
-            val flap = (beats + i * 0.37f) % 1f
-            drawBat(bat, Bat(position, size.width * span, heading = i * 1.3f, flap = flap))
-        }
+        bats().forEach { drawBat(bat, it) }
     }
 }
 
 @Preview(widthDp = 360, heightDp = 780)
 @Composable
 private fun NightSkyPreview() {
-    NightSky()
+    val flock = with(LocalDensity.current) {
+        Flock(Random(1)).apply { resize(360.dp.toPx(), 780.dp.toPx()) }
+    }
+    NightSky(bats = { flock.bats })
 }
 
 /** The new moon is not on screen yet, so show each placeholder side by side. */

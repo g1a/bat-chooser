@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,36 +26,41 @@ import kotlin.random.Random
 fun GameScreen() {
     val game = remember { Game(Chooser(Random.Default, SystemClock::uptimeMillis)) }
     var moon by remember { mutableStateOf(Moon.Full) }
-    var seconds by remember { mutableFloatStateOf(0f) }
+    val flock = remember { Flock(Random.Default) }
+    var bats by remember { mutableStateOf(emptyList<Bat>()) }
     var touches by remember { mutableStateOf(emptyMap<Int, Point>()) }
 
     LaunchedEffect(game) {
+        var last = withFrameNanos { it }
         while (true) {
             val nanos = withFrameNanos { it }
-            // Wrapped so that a Float stays precise however long the app runs.
-            seconds = (nanos % 60_000_000_000L) / 1e9f
+            flock.update((nanos - last) / 1e9f)
+            last = nanos
+            bats = flock.bats
             game.tick()
             moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
     }
 
     Box(
-        Modifier.fillMaxSize().pointerInput(game) {
-            awaitPointerEventScope {
-                while (true) {
-                    awaitPointerEvent().changes.forEach {
-                        game.pointer(
-                            it.id.value.toInt(),
-                            Point(it.position.x, it.position.y),
-                            it.pressed,
-                        )
+        Modifier.fillMaxSize()
+            .onSizeChanged { flock.resize(it.width.toFloat(), it.height.toFloat()) }
+            .pointerInput(game) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent().changes.forEach {
+                            game.pointer(
+                                it.id.value.toInt(),
+                                Point(it.position.x, it.position.y),
+                                it.pressed,
+                            )
+                        }
+                        touches = game.touches
                     }
-                    touches = game.touches
                 }
-            }
-        },
+            },
     ) {
-        NightSky(moon = moon, seconds = { seconds })
+        NightSky(moon = moon, bats = { bats })
         TouchMarkers(touches.values)
     }
 }

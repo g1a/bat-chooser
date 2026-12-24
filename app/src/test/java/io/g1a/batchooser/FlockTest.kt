@@ -1,0 +1,66 @@
+package io.g1a.batchooser
+
+import kotlin.math.hypot
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FlockTest {
+    private fun flock() = Flock(Random(1)).apply { resize(1000f, 2000f) }
+
+    private fun Flock.fly(seconds: Int, fps: Int = 60) =
+        repeat(seconds * fps) { update(1f / fps) }
+
+    @Test
+    fun hasNoBatsBeforeItHasAScreen() {
+        val flock = Flock(Random(1))
+        flock.update(1f)
+
+        assertTrue(flock.bats.isEmpty())
+    }
+
+    @Test
+    fun batsStayOnScreen() {
+        val flock = flock()
+        repeat(60 * 60) {
+            flock.update(1f / 60)
+            flock.bats.forEach {
+                assertTrue(it.position.x in 0f..1000f)
+                assertTrue(it.position.y in 0f..2000f)
+            }
+        }
+    }
+
+    @Test
+    fun batsKeepMoving() {
+        val flock = flock()
+        val before = flock.bats
+        flock.fly(seconds = 1)
+
+        before.zip(flock.bats).forEach { (a, b) ->
+            val moved = hypot(a.position.x - b.position.x, a.position.y - b.position.y)
+            assertTrue(moved > 1f)
+        }
+    }
+
+    @Test
+    fun flightDoesNotDependOnTheFrameRate() {
+        val slow = flock().apply { fly(seconds = 3, fps = 30) }
+        val fast = flock().apply { fly(seconds = 3, fps = 120) }
+
+        slow.bats.zip(fast.bats).forEach { (a, b) ->
+            // Rounding may leave one of them a simulation step behind.
+            assertEquals(a.position.x, b.position.x, 5f)
+            assertEquals(a.position.y, b.position.y, 5f)
+        }
+    }
+
+    @Test
+    fun aLongPauseIsNotCaughtUpOn() {
+        val paused = flock().apply { update(60f) }
+        val brief = flock().apply { update(0.1f) }
+
+        assertEquals(brief.bats, paused.bats)
+    }
+}

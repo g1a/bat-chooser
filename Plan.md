@@ -83,80 +83,88 @@ collects no data, shows no ads and has no in-app purchases.
 
 Each step includes unit tests where there is logic to test.
 
-- [ ] 1. **Full-screen night sky.** Replace Hello World with an immersive,
+- [ ] 1.1 **Full-screen night sky.** Replace Hello World with an immersive,
   edge-to-edge, portrait-locked screen that stays awake, with a preview. Done
   when it fills the phone screen with no system bars.
-- [ ] 2. **State machine.** Pure Kotlin states `Idle`, `Countdown`, `Chosen`,
+- [ ] 1.2 **Placeholder graphics.** The sky should be a twilight grey. The
+  full moon should be a near-white / light grey circle; the new moon should
+  be a circle only slightly lighter than the sky. Trees should be a "Y" shape
+  that is a little darker than the sky, and bats should be a "v" shapw that
+  is darker than the trees, close to solid black.
+- [ ] 1.3 **State machine.** Pure Kotlin states `Idle`, `Countdown`, `Chosen`,
   `Departing`, `Waxing`, `Returning`, driven by touch and clock events, following
   the defaults above. Inject the random source and time. Add a JUnit dependency.
   Done when tests cover every transition and the random choice.
-- [ ] 3. **Multi-touch input.** Track each pointer's ID and position, including
+- [ ] 1.4 **Multi-touch input.** Track each pointer's ID and position, including
   down, move, up and cancel, and draw a temporary marker under each. Feed the
   events and a frame clock into the state machine. Done when markers follow
   several fingers on a phone.
-- [ ] 4. **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
+- [ ] 1.5 **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
   with previews at several phases. Bind it to the state: full when idle, waning
   in countdown, gone when chosen, waxing over the same duration. Note that
   waning and waxing are a separate state variable, as the shape of the moon is
-  different when waning vs when waxing.
-- [ ] 5. **Bat drawing.** An original bat drawn on a Canvas, with flapping wings
+  different when waning vs when waxing. Draw the moon by calculating a mask,
+  and overlaying the appropriate shape of the full moon image over the new moon
+  image.
+- [ ] 1.6 **Bat drawing.** An original bat drawn on a Canvas, with flapping wings
   and adjustable position, size and heading. Done when previews and a phone show
   a smooth flap. Bats will always be drawn facing directly out of the phone;
-  heading is only an indicator of where the bat is moving next.
-- [ ] 6. **Roaming flight.** A frame-rate independent flock model in which bats
+  heading is only an indicator of where the bat is moving next. Use placeholder
+  bats until original bat graphics are available.
+- [ ] 1.7 **Roaming flight.** A frame-rate independent flock model in which bats
   wander randomly and stay on screen. Render it with the bat drawing.
-- [ ] 7. **Hovering.** Each touch attracts a share of the bats, which circle it
+- [ ] 1.8 **Hovering.** Each touch attracts a share of the bats, which circle it
   and follow it. Rebalance as fingers arrive and leave, keeping some roaming.
   Make sure bats stay visible around a fingertip.
-- [ ] 8. **Selection swarm.** On `Chosen`, every bat drops its path and hovers
+- [ ] 1.9 **Selection swarm.** On `Chosen`, every bat drops its path and hovers
   around the chosen point. Remove the temporary markers from all of the
   points that were not chosen.
-- [ ] 9. **Departure.** When the chosen finger lifts, bats grow as they fly out
+- [ ] 1.10 **Departure.** When the chosen finger lifts, bats grow as they fly out
   through the left, right or top edge. Move to `Waxing` only when all are fully
   off screen.
-- [ ] 10. **Return.** After the moon is full, bats fly in from the left or right
+- [ ] 1.11 **Return.** After the moon is full, bats fly in from the left or right
   at normal size and resume roaming, ending in `Idle`.
-- [ ] 11. **Lifecycle and edge cases.** Pause and resume, screen size changes,
+- [ ] 1.12 **Lifecycle and edge cases.** Pause and resume, screen size changes,
   cancelled gestures, and more fingers than the device supports.
-- [ ] 12. **Tuning and polish.** With the user on a phone, tune timing, bat
+- [ ] 1.13 **Tuning and polish.** With the user on a phone, tune timing, bat
   count, speeds and sizes; check for dropped frames; finalize the app icon;
   update the README.
 
 ### Release on GitHub
 
-- [ ] 13. **About screen.** A small button, shown only in the idle state, opens
+- [ ] 2.1 **About screen.** A small button, shown only in the idle state, opens
   a screen with the app name, version, author or developer name, a contact
   method, license, and the privacy policy (no data collected, shared or
   stored; no ads; no purchases). Touching the button must not start the timer.
   Ask the user which name and contact to publish.
-- [ ] 14. **Privacy policy page.** The same text as `PRIVACY.md`, published at a
+- [ ] 2.2 **Privacy policy page.** The same text as `PRIVACY.md`, published at a
   public web page (for example GitHub Pages) with no login and not a PDF. Link
   it from the About screen and README.
-- [ ] 15. **License.** Release under MIT and add `LICENSE`.
-- [ ] 16. **Release signing.** Confirm the application ID is final. The user
+- [ ] 2.3 **License.** Release under MIT and add `LICENSE` file.
+- [ ] 2.4 **Release signing.** Confirm the application ID is final. The user
   creates a release keystore outside the repository and backs it up; losing it
   means installed copies cannot be updated. Read its passwords from untracked
   settings. Done when `./gradlew assembleRelease` produces a signed APK that
   installs on a phone.
-- [ ] 17. **GitHub release.** With the user's approval, push the repository,
+- [ ] 2.5 **GitHub release.** With the user's approval, push the repository,
   tag a version and attach the signed APK and its SHA-256 checksum. Add install
   instructions to the README. Done when a second phone installs it from the
   release page.
-- [ ] 18. **Developer verification.** Recheck the current rules. The user
+- [ ] 2.6 **Developer verification.** Recheck the current rules. The user
   decides whether to open a full account and register the application ID and
   signing key fingerprint.
 
 ### Google Play (only if the user decides to publish there)
 
-- [ ] 19. **Account.** The user registers and verifies a Play Console account,
+- [ ] 3.1 **Account.** The user registers and verifies a Play Console account,
   and checks what personal details Google will display publicly. If doing this,
   use it for step 18 too instead of opening a second account.
-- [ ] 20. **Store assets.** Icon, feature graphic, at least two phone
+- [ ] 3.2 **Store assets.** Icon, feature graphic, at least two phone
   screenshots, short and full descriptions. Check current image sizes.
-- [ ] 21. **App bundle and declarations.** Build a signed `.aab`, check the
+- [ ] 3.3 **App bundle and declarations.** Build a signed `.aab`, check the
   current target API requirement, set up Play App Signing (choose the step 16
   key if GitHub and Play installs should update each other), and complete the
   privacy policy, Data safety, ads, target audience and content rating forms.
   Including children in the audience triggers the Families policy.
-- [ ] 22. **Closed test.** Recruit at least 12 testers, run 14 continuous days,
+- [ ] 3.4 **Closed test.** Recruit at least 12 testers, run 14 continuous days,
   then apply for production access and publish.

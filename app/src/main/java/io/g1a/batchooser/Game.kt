@@ -4,13 +4,24 @@ package io.g1a.batchooser
 data class Point(val x: Float, val y: Float)
 
 /** Turns pointer updates and frames into [Chooser] events. */
-class Game(private val chooser: Chooser) {
+class Game(private val chooser: Chooser, private val flock: Flock) {
     private val down = mutableMapOf<Int, Point>()
 
     /** Where each finger on the screen is now. */
     val touches: Map<Int, Point> get() = down.toMap()
 
     val state: ChooserState get() = chooser.state
+
+    val bats: List<Bat> get() = flock.bats
+
+    /** The fingers still in the running, which draw the bats. */
+    private val candidates: Map<Int, Point>
+        get() = when (val now = state) {
+            is ChooserState.Countdown -> down.filterKeys { it in now.fingers }
+            else -> emptyMap()
+        }
+
+    fun resize(width: Float, height: Float) = flock.resize(width, height)
 
     /**
      * Reports one pointer. [pressed] is false once it lifts, and also when its
@@ -25,8 +36,11 @@ class Game(private val chooser: Chooser) {
         }
     }
 
-    /** Call once per frame. */
-    fun tick() = send(ChooserEvent.Tick)
+    /** Call once per frame, with the time since the last one. */
+    fun tick(seconds: Float = 0f) {
+        send(ChooserEvent.Tick)
+        flock.update(seconds, candidates)
+    }
 
     private fun send(event: ChooserEvent) {
         chooser.handle(event)

@@ -63,4 +63,45 @@ class FlockTest {
 
         assertEquals(brief.bats, paused.bats)
     }
+
+    private fun Flock.hover(fingers: Map<Int, Point>, seconds: Int = 3) =
+        repeat(seconds * 60) { update(1f / 60, fingers) }
+
+    /** How many bats are circling close to [at]. */
+    private fun Flock.near(at: Point) =
+        bats.count { hypot(it.position.x - at.x, it.position.y - at.y) < 300f }
+
+    private val left = Point(250f, 500f)
+    private val right = Point(750f, 1500f)
+
+    @Test
+    fun aFingerDrawsSomeBatsWithoutCoveringIt() {
+        val flock = flock()
+        flock.hover(mapOf(0 to left))
+
+        assertTrue(flock.near(left) >= 4)
+        val close = flock.bats.count {
+            hypot(it.position.x - left.x, it.position.y - left.y) < 100f
+        }
+        assertEquals(0, close)
+    }
+
+    @Test
+    fun eachFingerGetsAShare() {
+        val flock = flock()
+        flock.hover(mapOf(0 to left))
+        flock.hover(mapOf(0 to left, 1 to right))
+
+        assertTrue(flock.near(left) >= 4)
+        assertTrue(flock.near(right) >= 4)
+    }
+
+    @Test
+    fun batsFollowAMovingFinger() {
+        val flock = flock()
+        flock.hover(mapOf(0 to left))
+        flock.hover(mapOf(0 to right))
+
+        assertTrue(flock.near(right) >= 4)
+    }
 }

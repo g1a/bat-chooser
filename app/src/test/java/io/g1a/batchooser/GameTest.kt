@@ -7,7 +7,7 @@ import org.junit.Test
 
 class GameTest {
     private var now = 0L
-    private val game = Game(Chooser(Random(1)) { now })
+    private val game = Game(Chooser(Random(1)) { now }, Flock(Random(1)))
 
     @Test
     fun tracksEachFingerAsItMoves() {

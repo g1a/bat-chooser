@@ -8,7 +8,7 @@ moon wanes, and when it is gone the bats gather around the first player.
 ## Status
 
 So far the app tracks touches and wanes and waxes the moon over placeholder
-graphics. The bats roam but do not yet flock to fingers. See [Plan.md](Plan.md) for the
+graphics. The bats roam and hover around fingers, but do not yet swarm the chosen one\nor fly away. See [Plan.md](Plan.md) for the
 requirements and development plan.
 
 ## Building

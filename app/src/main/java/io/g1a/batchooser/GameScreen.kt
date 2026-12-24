@@ -24,9 +24,10 @@ import kotlin.random.Random
 /** The whole game: the night sky, with touches tracked on top of it. */
 @Composable
 fun GameScreen() {
-    val game = remember { Game(Chooser(Random.Default, SystemClock::uptimeMillis)) }
+    val game = remember {
+        Game(Chooser(Random.Default, SystemClock::uptimeMillis), Flock(Random.Default))
+    }
     var moon by remember { mutableStateOf(Moon.Full) }
-    val flock = remember { Flock(Random.Default) }
     var bats by remember { mutableStateOf(emptyList<Bat>()) }
     var touches by remember { mutableStateOf(emptyMap<Int, Point>()) }
 
@@ -34,17 +35,16 @@ fun GameScreen() {
         var last = withFrameNanos { it }
         while (true) {
             val nanos = withFrameNanos { it }
-            flock.update((nanos - last) / 1e9f)
+            game.tick((nanos - last) / 1e9f)
             last = nanos
-            bats = flock.bats
-            game.tick()
+            bats = game.bats
             moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
     }
 
     Box(
         Modifier.fillMaxSize()
-            .onSizeChanged { flock.resize(it.width.toFloat(), it.height.toFloat()) }
+            .onSizeChanged { game.resize(it.width.toFloat(), it.height.toFloat()) }
             .pointerInput(game) {
                 awaitPointerEventScope {
                     while (true) {

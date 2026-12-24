@@ -3,6 +3,8 @@ package io.g1a.batchooser
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -20,6 +22,17 @@ private const val MAX_TURN = 3f
 private const val TURN_CHANGE = 12f
 private const val EDGE_TURN = 5f
 
+// Hovering. The inner orbit is wide enough to clear a fingertip.
+private const val MIN_ORBIT = 0.17f
+private const val MAX_ORBIT = 0.26f
+private const val ORBIT_TURN = 2.5f
+private const val CHASE_SPEED = 1.4f
+private const val CHASE_GAIN = 8f
+
+/** How many bats one finger draws, and how many are left to roam if possible. */
+private const val PER_FINGER = 4
+private const val ROAMERS = 3
+
 /** The bats and how they fly. Nothing happens until [resize] gives it a screen. */
 class Flock(private val random: Random, private val count: Int = 12) {
     private class Flyer(
@@ -30,7 +43,13 @@ class Flock(private val random: Random, private val count: Int = 12) {
         val speed: Float,
         val span: Float,
         var flap: Float,
-    )
+        val orbit: Float,
+        val spin: Float,
+    ) {
+        /** The finger this bat is hovering around, if any. */
+        var finger: Int? = null
+        var angle = 0f
+    }
 
     private val flyers = mutableListOf<Flyer>()
     private var width = 0f
@@ -54,6 +73,8 @@ class Flock(private val random: Random, private val count: Int = 12) {
                     speed = between(MIN_SPEED, MAX_SPEED),
                     span = between(0.08f, 0.13f),
                     flap = random.nextFloat(),
+                    orbit = between(MIN_ORBIT, MAX_ORBIT),
+                    spin = if (it % 2 == 0) ORBIT_TURN else -ORBIT_TURN,
                 )
             }
         } else {
@@ -66,17 +87,53 @@ class Flock(private val random: Random, private val count: Int = 12) {
         this.height = height
     }
 
-    /** Flies on for [seconds]. */
-    fun update(seconds: Float) {
+    /** Flies on for [seconds], with some bats drawn to each of the [fingers]. */
+    fun update(seconds: Float, fingers: Map<Int, Point> = emptyMap()) {
         if (flyers.isEmpty()) return
+        share(fingers)
         owed += seconds.coerceIn(0f, MAX_FRAME)
         while (owed >= STEP) {
-            flyers.forEach(::step)
+            flyers.forEach { bat ->
+                val target = bat.finger?.let(fingers::getValue)
+                if (target == null) roam(bat) else hover(bat, target)
+                bat.flap = (bat.flap + FLAPS_PER_SECOND * STEP) % 1f
+            }
             owed -= STEP
         }
     }
 
-    private fun step(bat: Flyer) {
+    /** Gives each finger its share of bats, moving as few as possible. */
+    private fun share(fingers: Map<Int, Point>) {
+        flyers.forEach { if (it.finger !in fingers) it.finger = null }
+        if (fingers.isEmpty()) return
+        val each = ((count - ROAMERS) / fingers.size).coerceIn(1, PER_FINGER)
+        fingers.keys.forEach { finger ->
+            flyers.filter { it.finger == finger }.drop(each).forEach { it.finger = null }
+        }
+        fingers.forEach { (finger, at) ->
+            repeat(each - flyers.count { it.finger == finger }) {
+                val nearest = flyers.filter { it.finger == null }
+                    .minByOrNull { hypot(it.x - at.x, it.y - at.y) } ?: return@forEach
+                nearest.finger = finger
+                // Join the circle on the near side.
+                nearest.angle = atan2(nearest.y - at.y, nearest.x - at.x)
+            }
+        }
+    }
+
+    /** Chases a point that circles [target]. */
+    private fun hover(bat: Flyer, target: Point) {
+        bat.angle = wrap(bat.angle + bat.spin * STEP)
+        val dx = target.x + cos(bat.angle) * bat.orbit * width - bat.x
+        val dy = target.y + sin(bat.angle) * bat.orbit * width - bat.y
+        val distance = hypot(dx, dy)
+        if (distance == 0f) return
+        bat.heading = atan2(dy, dx)
+        val speed = min(distance * CHASE_GAIN, CHASE_SPEED * width)
+        move(bat, speed * STEP)
+    }
+
+    private fun roam(bat: Flyer) {
         bat.turn = (bat.turn + between(-TURN_CHANGE, TURN_CHANGE) * STEP * 4f)
             .coerceIn(-MAX_TURN, MAX_TURN)
         var turn = bat.turn
@@ -88,11 +145,14 @@ class Flock(private val random: Random, private val count: Int = 12) {
             turn = if (sin(home - bat.heading) >= 0f) EDGE_TURN else -EDGE_TURN
         }
         bat.heading = wrap(bat.heading + turn * STEP)
-        val distance = bat.speed * width * STEP
+        move(bat, bat.speed * width * STEP)
+    }
+
+    /** Moves along the heading, without leaving the screen. */
+    private fun move(bat: Flyer, distance: Float) {
         val half = bat.span * width / 2
         bat.x = (bat.x + cos(bat.heading) * distance).coerceIn(half, width - half)
         bat.y = (bat.y + sin(bat.heading) * distance).coerceIn(half, height - half)
-        bat.flap = (bat.flap + FLAPS_PER_SECOND * STEP) % 1f
     }
 
     private fun between(low: Float, high: Float) = low + random.nextFloat() * (high - low)

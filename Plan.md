@@ -117,6 +117,7 @@ Each step includes unit tests where there is logic to test.
 - [ ] 1.8 **Hovering.** Each touch attracts a share of the bats, which circle it
   and follow it. Rebalance as fingers arrive and leave, keeping some roaming.
   Make sure bats stay visible around a fingertip.
+  *Code and tests are done; waiting for the phone check of visibility.*
 - [ ] 1.9 **Selection swarm.** On `Chosen`, every bat drops its path and hovers
   around the chosen point. Remove the temporary markers from all of the
   points that were not chosen.

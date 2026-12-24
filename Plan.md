@@ -96,18 +96,21 @@ Each step includes unit tests where there is logic to test.
   several fingers on a phone.
 - [ ] 4. **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
   with previews at several phases. Bind it to the state: full when idle, waning
-  in countdown, gone when chosen, waxing over the same duration.
+  in countdown, gone when chosen, waxing over the same duration. Note that
+  waning and waxing are a separate state variable, as the shape of the moon is
+  different when waning vs when waxing.
 - [ ] 5. **Bat drawing.** An original bat drawn on a Canvas, with flapping wings
   and adjustable position, size and heading. Done when previews and a phone show
-  a smooth flap.
+  a smooth flap. Bats will always be drawn facing directly out of the phone;
+  heading is only an indicator of where the bat is moving next.
 - [ ] 6. **Roaming flight.** A frame-rate independent flock model in which bats
   wander randomly and stay on screen. Render it with the bat drawing.
 - [ ] 7. **Hovering.** Each touch attracts a share of the bats, which circle it
   and follow it. Rebalance as fingers arrive and leave, keeping some roaming.
   Make sure bats stay visible around a fingertip.
 - [ ] 8. **Selection swarm.** On `Chosen`, every bat drops its path and hovers
-  around the chosen point. Remove the temporary markers, or restyle them so the
-  choice is unmistakable.
+  around the chosen point. Remove the temporary markers from all of the
+  points that were not chosen.
 - [ ] 9. **Departure.** When the chosen finger lifts, bats grow as they fly out
   through the left, right or top edge. Move to `Waxing` only when all are fully
   off screen.
@@ -129,7 +132,7 @@ Each step includes unit tests where there is logic to test.
 - [ ] 14. **Privacy policy page.** The same text as `PRIVACY.md`, published at a
   public web page (for example GitHub Pages) with no login and not a PDF. Link
   it from the About screen and README.
-- [ ] 15. **License.** Ask the user which license to use and add `LICENSE`.
+- [ ] 15. **License.** Release under MIT and add `LICENSE`.
 - [ ] 16. **Release signing.** Confirm the application ID is final. The user
   creates a release keystore outside the repository and backs it up; losing it
   means installed copies cannot be updated. Read its passwords from untracked

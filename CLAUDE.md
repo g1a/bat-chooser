@@ -23,6 +23,6 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 
 ## Environment
 
-- The development machine has 8 GB of RAM and limited disk. Test on a physical
-  phone, not the emulator.
+- When using the "travel" laptop as the development machine, only 8 GB of RAM
+  and limited disk is available. Test on a physical phone, not the emulator.
 - Package and application ID: `io.g1a.batchooser`. minSdk 26.

@@ -132,7 +132,7 @@ Each step includes unit tests where there is logic to test.
 
 ### Release on GitHub
 
-- [ ] 2.1 **About screen.** A small button, shown only in the idle state, opens
+- [x] 2.1 **About screen.** A small button, shown only in the idle state, opens
   a screen with the app name, version, author or developer name, a contact
   method, license, and the privacy policy (no data collected, shared or
   stored; no ads; no purchases). Touching the button must not start the timer.

@@ -4,18 +4,23 @@ import android.os.SystemClock
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +38,9 @@ fun GameScreen() {
     var bats by remember { mutableStateOf(emptyList<Bat>()) }
     var markers by remember { mutableStateOf(emptyList<Point>()) }
 
+    var idle by remember { mutableStateOf(true) }
+    var about by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(game) {
         var last = withFrameNanos { it }
         while (true) {
@@ -41,6 +49,7 @@ fun GameScreen() {
             last = nanos
             bats = game.bats
             markers = game.candidates.values.toList()
+            idle = game.state == ChooserState.Idle
             moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
     }
@@ -51,6 +60,16 @@ fun GameScreen() {
         bats = game.bats
         markers = emptyList()
         moon = Moon.Full
+        idle = true
+    }
+
+    if (about) {
+        val context = LocalContext.current
+        val version = remember {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        }
+        AboutScreen(version, onClose = { about = false })
+        return
     }
 
     Box(
@@ -64,15 +83,24 @@ fun GameScreen() {
                                 it.id.value.toInt(),
                                 Point(it.position.x, it.position.y),
                                 it.pressed,
+                                // The button has had its chance to take a new touch.
+                                claimed = !it.previousPressed && it.isConsumed,
                             )
                         }
                         markers = game.candidates.values.toList()
+                        idle = game.state == ChooserState.Idle
                     }
                 }
             },
     ) {
         NightSky(moon = moon, bats = { bats })
         TouchMarkers(markers)
+        if (idle) {
+            AboutButton(
+                onClick = { about = true },
+                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
+            )
+        }
     }
 }
 

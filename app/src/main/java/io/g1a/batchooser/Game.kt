@@ -7,6 +7,9 @@ data class Point(val x: Float, val y: Float)
 class Game(private val chooser: Chooser, private val flock: Flock) {
     private val down = mutableMapOf<Int, Point>()
 
+    /** Fingers that are working a control, not playing. */
+    private val ignored = mutableSetOf<Int>()
+
     /** Where each finger on the screen is now. */
     val touches: Map<Int, Point> get() = down.toMap()
 
@@ -30,9 +33,16 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
 
     /**
      * Reports one pointer. [pressed] is false once it lifts, and also when its
-     * gesture is cancelled.
+     * gesture is cancelled. [claimed] is true when something else, such as a
+     * button, took the touch; a finger that lands that way never plays.
      */
-    fun pointer(finger: Int, position: Point, pressed: Boolean) {
+    fun pointer(finger: Int, position: Point, pressed: Boolean, claimed: Boolean = false) {
+        if (!pressed && ignored.remove(finger)) return
+        if (finger in ignored) return
+        if (claimed && finger !in down) {
+            if (pressed) ignored.add(finger)
+            return
+        }
         if (pressed) {
             val isNew = down.put(finger, position) == null
             if (isNew) send(ChooserEvent.FingerDown(finger))
@@ -44,6 +54,7 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
     /** Goes back to the initial state, for when the player leaves the app. */
     fun reset() {
         down.clear()
+        ignored.clear()
         send(ChooserEvent.Reset)
         flock.reset()
     }

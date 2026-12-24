@@ -135,4 +135,18 @@ class GameTest {
         assertTrue(game.state is ChooserState.Chosen)
         assertEquals(1, game.candidates.size)
     }
+
+    @Test
+    fun aTouchTakenByAButtonNeverPlays() {
+        game.pointer(0, Point(1f, 1f), pressed = true, claimed = true)
+        // Sliding off the button does not make it a player.
+        game.pointer(0, Point(500f, 500f), pressed = true)
+
+        assertTrue(game.touches.isEmpty())
+        assertEquals(ChooserState.Idle, game.state)
+
+        game.pointer(0, Point(500f, 500f), pressed = false)
+        press(1)
+        assertEquals(setOf(1), game.candidates.keys)
+    }
 }

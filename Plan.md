@@ -101,6 +101,8 @@ Each step includes unit tests where there is logic to test.
   down, move, up and cancel, and draw a temporary marker under each. Feed the
   events and a frame clock into the state machine. Done when markers follow
   several fingers on a phone.
+  *Code and unit tests are in; waiting for the phone check. Until 1.10 and 1.11,
+  `Game` skips the bats' departure and return.*
 - [ ] 1.5 **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
   with previews at several phases. Bind it to the state: full when idle, waning
   in countdown, gone when chosen, waxing over the same duration. Note that

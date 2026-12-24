@@ -24,12 +24,14 @@ import kotlin.random.Random
 @Composable
 fun GameScreen() {
     val game = remember { Game(Chooser(Random.Default, SystemClock::uptimeMillis)) }
+    var moon by remember { mutableStateOf(Moon.Full) }
     var touches by remember { mutableStateOf(emptyMap<Int, Point>()) }
 
     LaunchedEffect(game) {
         while (true) {
             withFrameNanos { }
             game.tick()
+            moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
     }
 
@@ -49,7 +51,7 @@ fun GameScreen() {
             }
         },
     ) {
-        NightSky()
+        NightSky(moon = moon)
         TouchMarkers(touches.values)
     }
 }

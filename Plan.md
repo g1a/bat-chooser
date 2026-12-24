@@ -103,7 +103,7 @@ Each step includes unit tests where there is logic to test.
   several fingers on a phone.
   *Code and unit tests are in; waiting for the phone check. Until 1.10 and 1.11,
   `Game` skips the bats' departure and return.*
-- [ ] 1.5 **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
+- [x] 1.5 **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
   with previews at several phases. Bind it to the state: full when idle, waning
   in countdown, gone when chosen, waxing over the same duration. Note that
   waning and waxing are a separate state variable, as the shape of the moon is

@@ -7,7 +7,8 @@ moon wanes, and when it is gone the bats gather around the first player.
 
 ## Status
 
-So far the app shows only a still scene of placeholder graphics. See [Plan.md](Plan.md) for the
+So far the app tracks touches and wanes and waxes the moon over placeholder
+graphics. The bats do not fly yet. See [Plan.md](Plan.md) for the
 requirements and development plan.
 
 ## Building

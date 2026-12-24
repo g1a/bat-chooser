@@ -26,12 +26,14 @@ private val bats = listOf(
 
 /** The background that fills the whole screen behind everything else. */
 @Composable
-fun NightSky(modifier: Modifier = Modifier) {
-    val moon = colorResource(R.color.full_moon)
+fun NightSky(modifier: Modifier = Modifier, moon: Moon = Moon.Full) {
+    val full = colorResource(R.color.full_moon)
+    val new = colorResource(R.color.new_moon)
     val tree = colorResource(R.color.tree)
     val bat = colorResource(R.color.bat)
     Canvas(modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
-        drawMoonDisc(moon, Offset(size.width * 0.5f, size.height * 0.22f), size.width * 0.2f)
+        val moonCenter = Offset(size.width * 0.5f, size.height * 0.22f)
+        drawMoon(moon, full, new, moonCenter, size.width * 0.2f)
         trees.forEach { (x, y, height) ->
             drawTree(tree, Offset(size.width * x, size.height * y), size.width * height)
         }
@@ -62,5 +64,23 @@ private fun PlaceholdersPreview() {
         drawMoonDisc(new, Offset(unit * 1.5f, middle), unit * 0.35f)
         drawTree(tree, Offset(unit * 2.5f, size.height * 0.9f), size.height * 0.8f)
         drawBat(bat, Offset(unit * 3.5f, middle), unit * 0.7f)
+    }
+}
+
+/** Waning along the top, then waxing along the bottom. */
+@Preview(widthDp = 360, heightDp = 144)
+@Composable
+private fun MoonPhasesPreview() {
+    val full = colorResource(R.color.full_moon)
+    val new = colorResource(R.color.new_moon)
+    Canvas(Modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
+        val unit = size.width / 5
+        listOf(false, true).forEachIndexed { row, waxing ->
+            val fractions = listOf(1f, 0.75f, 0.5f, 0.25f, 0f)
+            (if (waxing) fractions.reversed() else fractions).forEachIndexed { i, fraction ->
+                val center = Offset(unit * (i + 0.5f), size.height * (0.25f + 0.5f * row))
+                drawMoon(Moon(fraction, waxing), full, new, center, unit * 0.4f)
+            }
+        }
     }
 }

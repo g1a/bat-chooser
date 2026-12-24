@@ -2,14 +2,34 @@ package io.g1a.batchooser
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 
 // Simple stand-ins until the real artwork is drawn.
 
 /** A plain disc, used for both the full and the new moon. */
 fun DrawScope.drawMoonDisc(color: Color, center: Offset, radius: Float) {
     drawCircle(color, radius, center)
+}
+
+/** The new moon, with the lit part of the full moon masked over it. */
+fun DrawScope.drawMoon(moon: Moon, full: Color, new: Color, center: Offset, radius: Float) {
+    drawMoonDisc(new, center, radius)
+    if (moon.fraction >= 1f) {
+        // Unmasked, so the edge stays smooth.
+        drawMoonDisc(full, center, radius)
+    } else if (moon.fraction > 0f) {
+        val mask = Path()
+        litOutline(moon, radius).forEachIndexed { i, point ->
+            val x = center.x + point.x
+            val y = center.y + point.y
+            if (i == 0) mask.moveTo(x, y) else mask.lineTo(x, y)
+        }
+        mask.close()
+        clipPath(mask) { drawMoonDisc(full, center, radius) }
+    }
 }
 
 /** A "Y" shaped tree standing on [base]. */

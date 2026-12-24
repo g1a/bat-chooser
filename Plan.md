@@ -86,13 +86,11 @@ Each step includes unit tests where there is logic to test.
 - [x] 1.1 **Full-screen night sky.** Replace Hello World with an immersive,
   edge-to-edge, portrait-locked screen that stays awake, with a preview. Done
   when it fills the phone screen with no system bars.
-  *Phone check still pending: builds and lints, not yet run on a device.*
 - [x] 1.2 **Placeholder graphics.** The sky should be a twilight grey. The
   full moon should be a near-white / light grey circle; the new moon should
   be a circle only slightly lighter than the sky. Trees should be a "Y" shape
   that is a little darker than the sky, and bats should be a "v" shapw that
   is darker than the trees, close to solid black.
-  *Checked with a rendered preview; not yet seen on a phone.*
 - [x] 1.3 **State machine.** Pure Kotlin states `Idle`, `Countdown`, `Chosen`,
   `Departing`, `Waxing`, `Returning`, driven by touch and clock events, following
   the defaults above. Inject the random source and time. Add a JUnit dependency.
@@ -101,8 +99,6 @@ Each step includes unit tests where there is logic to test.
   down, move, up and cancel, and draw a temporary marker under each. Feed the
   events and a frame clock into the state machine. Done when markers follow
   several fingers on a phone.
-  *Code and unit tests are in; waiting for the phone check. Until 1.10 and 1.11,
-  `Game` skips the bats' departure and return.*
 - [x] 1.5 **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
   with previews at several phases. Bind it to the state: full when idle, waning
   in countdown, gone when chosen, waxing over the same duration. Note that

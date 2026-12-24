@@ -12,7 +12,8 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
 
     val state: ChooserState get() = chooser.state
 
-    val bats: List<Bat> get() = flock.bats
+    val bats: List<Bat>
+        get() = if (state is ChooserState.Waxing) emptyList() else flock.bats
 
     /**
      * The fingers still in the running, or just the chosen one. These are the
@@ -43,17 +44,27 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
     /** Call once per frame, with the time since the last one. */
     fun tick(seconds: Float = 0f) {
         send(ChooserEvent.Tick)
-        flock.update(seconds, candidates, swarm = state is ChooserState.Chosen)
+        when (state) {
+            ChooserState.Departing -> {
+                flock.depart(seconds)
+                if (flock.allGone) send(ChooserEvent.BatsGone)
+            }
+            // The sky is empty until the moon is full.
+            is ChooserState.Waxing -> {}
+            else -> flock.update(seconds, candidates, swarm = state is ChooserState.Chosen)
+        }
     }
 
     private fun send(event: ChooserEvent) {
         chooser.handle(event)
-        // There are no flying bats yet, so they leave and arrive at once.
-        // Plan steps 1.10 and 1.11 replace this.
-        when (chooser.state) {
-            ChooserState.Departing -> chooser.handle(ChooserEvent.BatsGone)
-            ChooserState.Returning -> chooser.handle(ChooserEvent.BatsArrived)
-            else -> {}
+        // Bats do not fly in yet, so they arrive at once. Plan step 1.11
+        // replaces this.
+        if (chooser.state == ChooserState.Returning) {
+            chooser.handle(ChooserEvent.BatsArrived)
+        }
+        // With no screen there are no bats to wait for.
+        if (chooser.state == ChooserState.Departing && flock.bats.isEmpty()) {
+            chooser.handle(ChooserEvent.BatsGone)
         }
     }
 }

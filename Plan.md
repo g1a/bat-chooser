@@ -121,7 +121,7 @@ Each step includes unit tests where there is logic to test.
 - [x] 1.9 **Selection swarm.** On `Chosen`, every bat drops its path and hovers
   around the chosen point. Remove the temporary markers from all of the
   points that were not chosen.
-- [ ] 1.10 **Departure.** When the chosen finger lifts, bats grow as they fly out
+- [x] 1.10 **Departure.** When the chosen finger lifts, bats grow as they fly out
   through the left, right or top edge. Move to `Waxing` only when all are fully
   off screen.
 - [ ] 1.11 **Return.** After the moon is full, bats fly in from the left or right

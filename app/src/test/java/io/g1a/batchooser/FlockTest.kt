@@ -113,4 +113,28 @@ class FlockTest {
 
         assertEquals(flock.bats.size, flock.near(right))
     }
+
+    @Test
+    fun batsLeaveGrowingAndNeverByTheBottom() {
+        val flock = flock()
+        flock.hover(mapOf(0 to Point(500f, 1900f)))
+        val before = flock.bats
+        var last = before
+        repeat(10 * 60) {
+            flock.depart(1f / 60)
+            flock.bats.zip(last).forEach { (now, then) ->
+                assertTrue(now.position.y <= then.position.y)
+                assertTrue(now.span >= then.span)
+            }
+            last = flock.bats
+        }
+
+        assertTrue(flock.allGone)
+        last.zip(before).forEach { (after, start) ->
+            assertTrue(after.span > start.span)
+            val (x, y) = after.position
+            val half = after.span / 2
+            assertTrue(x < -half || x > 1000f + half || y < -half)
+        }
+    }
 }

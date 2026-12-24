@@ -57,4 +57,20 @@ class GameTest {
         val chosen = (game.state as ChooserState.Chosen).finger
         assertEquals(setOf(chosen), game.candidates.keys)
     }
+
+    @Test
+    fun theMoonWaitsForTheBatsToLeave() {
+        game.resize(1000f, 2000f)
+        game.pointer(0, Point(500f, 500f), pressed = true)
+        now += COUNTDOWN_MILLIS
+        game.tick()
+        game.pointer(0, Point(500f, 500f), pressed = false)
+
+        game.tick(1f / 60)
+        assertEquals(ChooserState.Departing, game.state)
+
+        repeat(10 * 60) { game.tick(1f / 60) }
+        assertTrue(game.state is ChooserState.Waxing)
+        assertTrue(game.bats.isEmpty())
+    }
 }

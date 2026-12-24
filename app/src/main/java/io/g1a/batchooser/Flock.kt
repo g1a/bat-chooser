@@ -33,6 +33,11 @@ private const val CHASE_GAIN = 8f
 private const val PER_FINGER = 4
 private const val ROAMERS = 3
 
+// Leaving: faster and bigger all the time, as if coming towards the viewer.
+private const val EXIT_SPEED = 0.5f
+private const val EXIT_ACCELERATION = 1f
+private const val EXIT_GROWTH = 1f
+
 /** The bats and how they fly. Nothing happens until [resize] gives it a screen. */
 class Flock(private val random: Random, private val count: Int = 12) {
     private class Flyer(
@@ -49,16 +54,27 @@ class Flock(private val random: Random, private val count: Int = 12) {
         /** The finger this bat is hovering around, if any. */
         var finger: Int? = null
         var angle = 0f
+
+        /** How much bigger than usual, and whether it has left the screen. */
+        var scale = 1f
+        var gone = false
     }
 
     private val flyers = mutableListOf<Flyer>()
     private var width = 0f
     private var height = 0f
     private var owed = 0f
+    private var leaving = false
+    private var leavingFor = 0f
 
     /** The bats as they are now. */
     val bats: List<Bat>
-        get() = flyers.map { Bat(Point(it.x, it.y), it.span * width, it.heading, it.flap) }
+        get() = flyers.map {
+            Bat(Point(it.x, it.y), it.span * width * it.scale, it.heading, it.flap)
+        }
+
+    /** Whether every bat has flown off the screen, or there are none. */
+    val allGone: Boolean get() = flyers.all { it.gone }
 
     /** Sets the screen size in pixels. Bats keep their relative places. */
     fun resize(width: Float, height: Float) {
@@ -93,16 +109,67 @@ class Flock(private val random: Random, private val count: Int = 12) {
      */
     fun update(seconds: Float, fingers: Map<Int, Point> = emptyMap(), swarm: Boolean = false) {
         if (flyers.isEmpty()) return
+        if (leaving) comeBack()
         share(fingers, swarm)
-        owed += seconds.coerceIn(0f, MAX_FRAME)
-        while (owed >= STEP) {
+        inSteps(seconds) {
             flyers.forEach { bat ->
                 val target = bat.finger?.let(fingers::getValue)
                 if (target == null) roam(bat) else hover(bat, target)
-                bat.flap = (bat.flap + FLAPS_PER_SECOND * STEP) % 1f
+                beat(bat)
             }
+        }
+    }
+
+    /**
+     * Flies on for [seconds] towards the viewer, leaving by the left, right or
+     * top edge. The next [update] brings the bats back.
+     */
+    fun depart(seconds: Float) {
+        if (!leaving) {
+            leaving = true
+            leavingFor = 0f
+            flyers.forEach {
+                it.finger = null
+                // Never downwards, so never out of the bottom.
+                it.heading = between(-PI.toFloat(), 0f)
+            }
+        }
+        inSteps(seconds) {
+            leavingFor += STEP
+            val speed = (EXIT_SPEED + EXIT_ACCELERATION * leavingFor) * width
+            flyers.filterNot { it.gone }.forEach {
+                it.x += cos(it.heading) * speed * STEP
+                it.y += sin(it.heading) * speed * STEP
+                it.scale += EXIT_GROWTH * STEP
+                // A little over half the span, to allow for thick wings.
+                val reach = it.span * width * it.scale * 0.6f
+                it.gone = it.x < -reach || it.x > width + reach || it.y < -reach
+                beat(it)
+            }
+        }
+    }
+
+    // Until plan step 1.11 flies them in, bats reappear at their usual size.
+    private fun comeBack() {
+        leaving = false
+        flyers.forEach {
+            it.scale = 1f
+            it.gone = false
+            it.x = between(EDGE, 1f - EDGE) * width
+            it.y = between(EDGE * width, height - EDGE * width)
+        }
+    }
+
+    private inline fun inSteps(seconds: Float, step: () -> Unit) {
+        owed += seconds.coerceIn(0f, MAX_FRAME)
+        while (owed >= STEP) {
+            step()
             owed -= STEP
         }
+    }
+
+    private fun beat(bat: Flyer) {
+        bat.flap = (bat.flap + FLAPS_PER_SECOND * STEP) % 1f
     }
 
     /** Gives each finger its share of bats, moving as few as possible. */

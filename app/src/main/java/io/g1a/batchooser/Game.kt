@@ -41,6 +41,13 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
         }
     }
 
+    /** Goes back to the initial state, for when the player leaves the app. */
+    fun reset() {
+        down.clear()
+        send(ChooserEvent.Reset)
+        flock.reset()
+    }
+
     /** Call once per frame, with the time since the last one. */
     fun tick(seconds: Float = 0f) {
         send(ChooserEvent.Tick)

@@ -19,6 +19,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlin.random.Random
 
 /** The whole game: the night sky, with touches tracked on top of it. */
@@ -41,6 +43,14 @@ fun GameScreen() {
             markers = game.candidates.values.toList()
             moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
+    }
+
+    // Frames stop while the app is away, but the countdown's clock does not.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        game.reset()
+        bats = game.bats
+        markers = emptyList()
+        moon = Moon.Full
     }
 
     Box(

@@ -8,6 +8,7 @@
         android:theme="@style/Theme.BatChooser">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>

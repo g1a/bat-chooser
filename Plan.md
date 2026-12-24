@@ -124,7 +124,7 @@ Each step includes unit tests where there is logic to test.
   off screen.
 - [x] 1.11 **Return.** After the moon is full, bats fly in from the left or right
   at normal size and resume roaming, ending in `Idle`.
-- [ ] 1.12 **Lifecycle and edge cases.** Pause and resume, screen size changes,
+- [x] 1.12 **Lifecycle and edge cases.** Pause and resume, screen size changes,
   cancelled gestures, and more fingers than the device supports.
 - [ ] 1.13 **Tuning and polish.** With the user on a phone, tune timing, bat
   count, speeds and sizes; check for dropped frames; finalize the app icon;

@@ -84,4 +84,55 @@ class GameTest {
         repeat(10 * 60) { game.tick(1f / 60) }
         assertEquals(ChooserState.Idle, game.state)
     }
+
+    private fun press(finger: Int, pressed: Boolean = true) =
+        game.pointer(finger, Point(500f, 500f), pressed)
+
+    @Test
+    fun resetReturnsToTheStartFromEveryState() {
+        game.resize(1000f, 2000f)
+        val steps = listOf<() -> Unit>(
+            { press(0) },
+            { now += COUNTDOWN_MILLIS; game.tick(1f / 60) },
+            { press(0, pressed = false); game.tick(1f / 60) },
+            { repeat(10 * 60) { game.tick(1f / 60) } },
+            { now += COUNTDOWN_MILLIS; game.tick(1f / 60) },
+        )
+        for (reached in 1..steps.size) {
+            steps.take(reached).forEach { it() }
+            game.reset()
+
+            assertEquals(ChooserState.Idle, game.state)
+            assertTrue(game.touches.isEmpty())
+            assertEquals(12, game.bats.size)
+            game.bats.forEach {
+                assertTrue(it.position.x in 0f..1000f)
+                assertTrue(it.position.y in 0f..2000f)
+            }
+        }
+    }
+
+    @Test
+    fun aCancelledCountdownStartsOver() {
+        game.resize(1000f, 2000f)
+        press(0)
+        press(1)
+        // A cancelled gesture lifts every finger.
+        press(0, pressed = false)
+        press(1, pressed = false)
+
+        assertEquals(ChooserState.Idle, game.state)
+    }
+
+    @Test
+    fun thereCanBeMoreFingersThanBats() {
+        game.resize(1000f, 2000f)
+        repeat(20) { press(it) }
+        repeat(60) { game.tick(1f / 60) }
+        now += COUNTDOWN_MILLIS
+        repeat(60) { game.tick(1f / 60) }
+
+        assertTrue(game.state is ChooserState.Chosen)
+        assertEquals(1, game.candidates.size)
+    }
 }

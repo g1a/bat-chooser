@@ -159,4 +159,22 @@ class FlockTest {
         assertTrue(flock.allArrived)
         flock.bats.forEach { assertTrue(it.position.x in 0f..1000f) }
     }
+
+    @Test
+    fun survivesChangesOfScreenSize() {
+        val flock = flock()
+        repeat(60) { flock.depart(1f / 60) }
+        flock.resize(2000f, 200f)
+        repeat(10 * 60) { flock.depart(1f / 60) }
+        assertTrue(flock.allGone)
+        repeat(10 * 60) { flock.arrive(1f / 60) }
+        assertTrue(flock.allArrived)
+        flock.resize(2000f, 100f)
+        flock.fly(seconds = 2)
+
+        flock.bats.forEach {
+            assertTrue(it.position.x in 0f..2000f)
+            assertTrue(it.position.y in 0f..100f)
+        }
+    }
 }

@@ -93,7 +93,7 @@ Each step includes unit tests where there is logic to test.
   that is a little darker than the sky, and bats should be a "v" shapw that
   is darker than the trees, close to solid black.
   *Checked with a rendered preview; not yet seen on a phone.*
-- [ ] 1.3 **State machine.** Pure Kotlin states `Idle`, `Countdown`, `Chosen`,
+- [x] 1.3 **State machine.** Pure Kotlin states `Idle`, `Countdown`, `Chosen`,
   `Departing`, `Waxing`, `Returning`, driven by touch and clock events, following
   the defaults above. Inject the random source and time. Add a JUnit dependency.
   Done when tests cover every transition and the random choice.

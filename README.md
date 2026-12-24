@@ -7,9 +7,10 @@ moon wanes, and when it is gone the bats gather around the first player.
 
 ## Status
 
-So far the app tracks touches and wanes and waxes the moon over placeholder
-graphics. The bats roam and hover around fingers, but do not yet swarm the chosen one\nor fly away. See [Plan.md](Plan.md) for the
-requirements and development plan.
+The game is playable with placeholder graphics: bats roam, hover around
+fingers, swarm the chosen one, fly off and return. Tuning and release are
+still to come. See [Plan.md](Plan.md) for the requirements and development
+plan.
 
 ## Building
 
@@ -25,3 +26,8 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 
 - `app/src/main/`: application source and resources
 - `gradle/libs.versions.toml`: dependency and plugin versions
+
+## Privacy and license
+
+The app collects no data. See the [privacy policy](PRIVACY.md). Released under
+the [MIT License](LICENSE).

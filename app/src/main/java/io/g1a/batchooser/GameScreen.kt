@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,11 +26,14 @@ import kotlin.random.Random
 fun GameScreen() {
     val game = remember { Game(Chooser(Random.Default, SystemClock::uptimeMillis)) }
     var moon by remember { mutableStateOf(Moon.Full) }
+    var seconds by remember { mutableFloatStateOf(0f) }
     var touches by remember { mutableStateOf(emptyMap<Int, Point>()) }
 
     LaunchedEffect(game) {
         while (true) {
-            withFrameNanos { }
+            val nanos = withFrameNanos { it }
+            // Wrapped so that a Float stays precise however long the app runs.
+            seconds = (nanos % 60_000_000_000L) / 1e9f
             game.tick()
             moon = moonFor(game.state, SystemClock.uptimeMillis())
         }
@@ -51,7 +55,7 @@ fun GameScreen() {
             }
         },
     ) {
-        NightSky(moon = moon)
+        NightSky(moon = moon, seconds = { seconds })
         TouchMarkers(touches.values)
     }
 }

@@ -111,6 +111,7 @@ Each step includes unit tests where there is logic to test.
   a smooth flap. Bats will always be drawn facing directly out of the phone;
   heading is only an indicator of where the bat is moving next. Use placeholder
   bats until original bat graphics are available.
+  *Code, tests and rendered frames are done; waiting for the phone check.*
 - [ ] 1.7 **Roaming flight.** A frame-rate independent flock model in which bats
   wander randomly and stay on screen. Render it with the bat drawing.
 - [ ] 1.8 **Hovering.** Each touch attracts a share of the bats, which circle it

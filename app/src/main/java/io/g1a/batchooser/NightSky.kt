@@ -26,7 +26,11 @@ private val bats = listOf(
 
 /** The background that fills the whole screen behind everything else. */
 @Composable
-fun NightSky(modifier: Modifier = Modifier, moon: Moon = Moon.Full) {
+fun NightSky(
+    modifier: Modifier = Modifier,
+    moon: Moon = Moon.Full,
+    seconds: () -> Float = { 0f },
+) {
     val full = colorResource(R.color.full_moon)
     val new = colorResource(R.color.new_moon)
     val tree = colorResource(R.color.tree)
@@ -37,8 +41,13 @@ fun NightSky(modifier: Modifier = Modifier, moon: Moon = Moon.Full) {
         trees.forEach { (x, y, height) ->
             drawTree(tree, Offset(size.width * x, size.height * y), size.width * height)
         }
-        bats.forEach { (x, y, span) ->
-            drawBat(bat, Offset(size.width * x, size.height * y), size.width * span)
+        // Read while drawing, so that a new frame only redraws.
+        val beats = seconds() * FLAPS_PER_SECOND
+        bats.forEachIndexed { i, (x, y, span) ->
+            val position = Point(size.width * x, size.height * y)
+            // Start each at a different point in the beat.
+            val flap = (beats + i * 0.37f) % 1f
+            drawBat(bat, Bat(position, size.width * span, heading = i * 1.3f, flap = flap))
         }
     }
 }
@@ -63,7 +72,7 @@ private fun PlaceholdersPreview() {
         drawMoonDisc(full, Offset(unit * 0.5f, middle), unit * 0.35f)
         drawMoonDisc(new, Offset(unit * 1.5f, middle), unit * 0.35f)
         drawTree(tree, Offset(unit * 2.5f, size.height * 0.9f), size.height * 0.8f)
-        drawBat(bat, Offset(unit * 3.5f, middle), unit * 0.7f)
+        drawBat(bat, Bat(Point(unit * 3.5f, middle), unit * 0.7f, heading = 1.57f, flap = 0f))
     }
 }
 
@@ -81,6 +90,20 @@ private fun MoonPhasesPreview() {
                 val center = Offset(unit * (i + 0.5f), size.height * (0.25f + 0.5f * row))
                 drawMoon(Moon(fraction, waxing), full, new, center, unit * 0.4f)
             }
+        }
+    }
+}
+
+/** One wing beat from left to right. */
+@Preview(widthDp = 360, heightDp = 60)
+@Composable
+private fun BatFlapPreview() {
+    val bat = colorResource(R.color.bat)
+    Canvas(Modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
+        val unit = size.width / 6
+        repeat(6) {
+            val position = Point(unit * (it + 0.5f), size.height / 2)
+            drawBat(bat, Bat(position, unit * 0.8f, heading = 1.57f, flap = it / 6f))
         }
     }
 }

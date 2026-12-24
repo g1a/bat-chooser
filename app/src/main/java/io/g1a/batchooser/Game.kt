@@ -51,20 +51,23 @@ class Game(private val chooser: Chooser, private val flock: Flock) {
             }
             // The sky is empty until the moon is full.
             is ChooserState.Waxing -> {}
+            ChooserState.Returning -> {
+                flock.arrive(seconds)
+                if (flock.allArrived) send(ChooserEvent.BatsArrived)
+            }
             else -> flock.update(seconds, candidates, swarm = state is ChooserState.Chosen)
         }
     }
 
     private fun send(event: ChooserEvent) {
         chooser.handle(event)
-        // Bats do not fly in yet, so they arrive at once. Plan step 1.11
-        // replaces this.
-        if (chooser.state == ChooserState.Returning) {
-            chooser.handle(ChooserEvent.BatsArrived)
-        }
         // With no screen there are no bats to wait for.
-        if (chooser.state == ChooserState.Departing && flock.bats.isEmpty()) {
-            chooser.handle(ChooserEvent.BatsGone)
+        if (flock.bats.isEmpty()) {
+            if (chooser.state == ChooserState.Departing) {
+                chooser.handle(ChooserEvent.BatsGone)
+            } else if (chooser.state == ChooserState.Returning) {
+                chooser.handle(ChooserEvent.BatsArrived)
+            }
         }
     }
 }

@@ -38,6 +38,11 @@ private const val EXIT_SPEED = 0.5f
 private const val EXIT_ACCELERATION = 1f
 private const val EXIT_GROWTH = 1f
 
+// Returning. Bats start at different distances, so they do not arrive in a line.
+private const val ENTRY_SPEED = 0.5f
+private const val ENTRY_STAGGER = 0.8f
+private const val ENTRY_TILT = 0.4f
+
 /** The bats and how they fly. Nothing happens until [resize] gives it a screen. */
 class Flock(private val random: Random, private val count: Int = 12) {
     private class Flyer(
@@ -58,6 +63,9 @@ class Flock(private val random: Random, private val count: Int = 12) {
         /** How much bigger than usual, and whether it has left the screen. */
         var scale = 1f
         var gone = false
+
+        /** Whether it is still on its way in from a side. */
+        var entering = false
     }
 
     private val flyers = mutableListOf<Flyer>()
@@ -75,6 +83,9 @@ class Flock(private val random: Random, private val count: Int = 12) {
 
     /** Whether every bat has flown off the screen, or there are none. */
     val allGone: Boolean get() = flyers.all { it.gone }
+
+    /** Whether every bat that left is back and roaming. */
+    val allArrived: Boolean get() = !leaving && flyers.none { it.entering }
 
     /** Sets the screen size in pixels. Bats keep their relative places. */
     fun resize(width: Float, height: Float) {
@@ -110,6 +121,8 @@ class Flock(private val random: Random, private val count: Int = 12) {
     fun update(seconds: Float, fingers: Map<Int, Point> = emptyMap(), swarm: Boolean = false) {
         if (flyers.isEmpty()) return
         if (leaving) comeBack()
+        // Anything still on its way in is put on screen by the first move.
+        flyers.forEach { it.entering = false }
         share(fingers, swarm)
         inSteps(seconds) {
             flyers.forEach { bat ->
@@ -130,6 +143,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
             leavingFor = 0f
             flyers.forEach {
                 it.finger = null
+                it.entering = false
                 // Never downwards, so never out of the bottom.
                 it.heading = between(-PI.toFloat(), 0f)
             }
@@ -149,7 +163,44 @@ class Flock(private val random: Random, private val count: Int = 12) {
         }
     }
 
-    // Until plan step 1.11 flies them in, bats reappear at their usual size.
+    /**
+     * Flies on for [seconds], bringing the bats that left back in from the left
+     * and right. Each one roams once it is well inside the screen.
+     */
+    fun arrive(seconds: Float) {
+        if (leaving) enter()
+        inSteps(seconds) {
+            flyers.forEach {
+                if (it.entering) flyIn(it) else roam(it)
+                beat(it)
+            }
+        }
+    }
+
+    /** Puts every bat just off one side, heading inwards. */
+    private fun enter() {
+        leaving = false
+        flyers.forEach {
+            val fromLeft = random.nextBoolean()
+            val away = it.span * width * 0.6f + between(0f, ENTRY_STAGGER) * width
+            it.x = if (fromLeft) -away else width + away
+            it.y = between(EDGE * width, height - EDGE * width)
+            val tilt = between(-ENTRY_TILT, ENTRY_TILT)
+            it.heading = if (fromLeft) tilt else wrap(PI.toFloat() + tilt)
+            it.scale = 1f
+            it.gone = false
+            it.entering = true
+        }
+    }
+
+    private fun flyIn(bat: Flyer) {
+        bat.x += cos(bat.heading) * ENTRY_SPEED * width * STEP
+        bat.y = (bat.y + sin(bat.heading) * ENTRY_SPEED * width * STEP)
+            .coerceIn(EDGE * width, height - EDGE * width)
+        bat.entering = bat.x < EDGE * width || bat.x > width - EDGE * width
+    }
+
+    // For a game that was cut short: bats reappear on screen at their usual size.
     private fun comeBack() {
         leaving = false
         flyers.forEach {

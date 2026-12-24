@@ -72,5 +72,16 @@ class GameTest {
         repeat(10 * 60) { game.tick(1f / 60) }
         assertTrue(game.state is ChooserState.Waxing)
         assertTrue(game.bats.isEmpty())
+
+        now += COUNTDOWN_MILLIS
+        game.tick(1f / 60)
+        assertEquals(ChooserState.Returning, game.state)
+
+        // Touches are shut out until the bats are back.
+        game.pointer(1, Point(500f, 500f), pressed = true)
+        assertTrue(game.candidates.isEmpty())
+
+        repeat(10 * 60) { game.tick(1f / 60) }
+        assertEquals(ChooserState.Idle, game.state)
     }
 }

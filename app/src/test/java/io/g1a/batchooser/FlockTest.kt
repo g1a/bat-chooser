@@ -137,4 +137,26 @@ class FlockTest {
             assertTrue(x < -half || x > 1000f + half || y < -half)
         }
     }
+
+    @Test
+    fun batsComeBackFromTheSidesAtTheirUsualSize() {
+        val flock = flock()
+        val spans = flock.bats.map { it.span }
+        repeat(10 * 60) { flock.depart(1f / 60) }
+        assertTrue(!flock.allArrived)
+
+        flock.arrive(0f)
+
+        assertEquals(spans, flock.bats.map { it.span })
+        flock.bats.forEach {
+            val half = it.span / 2
+            assertTrue(it.position.x < -half || it.position.x > 1000f + half)
+            assertTrue(it.position.y in 0f..2000f)
+        }
+
+        repeat(5 * 60) { flock.arrive(1f / 60) }
+
+        assertTrue(flock.allArrived)
+        flock.bats.forEach { assertTrue(it.position.x in 0f..1000f) }
+    }
 }

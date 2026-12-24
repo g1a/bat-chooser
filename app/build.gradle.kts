@@ -1,7 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Release signing settings, kept out of Git. See RELEASING.md.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.reader().use(::load)
+}
+
+fun keystoreValue(name: String) =
+    requireNotNull(keystore.getProperty(name)) { "keystore.properties has no $name" }
 
 android {
     namespace = "io.g1a.batchooser"
@@ -17,6 +28,24 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1"
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreValue("storeFile"))
+                storePassword = keystoreValue("storePassword")
+                keyAlias = keystoreValue("keyAlias")
+                keyPassword = keystoreValue("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Without the settings the APK is built unsigned.
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     buildFeatures {

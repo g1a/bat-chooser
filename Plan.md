@@ -95,7 +95,7 @@ Each step includes unit tests where there is logic to test.
   `Departing`, `Waxing`, `Returning`, driven by touch and clock events, following
   the defaults above. Inject the random source and time. Add a JUnit dependency.
   Done when tests cover every transition and the random choice.
-- [ ] 1.4 **Multi-touch input.** Track each pointer's ID and position, including
+- [x] 1.4 **Multi-touch input.** Track each pointer's ID and position, including
   down, move, up and cancel, and draw a temporary marker under each. Feed the
   events and a frame clock into the state machine. Done when markers follow
   several fingers on a phone.
@@ -106,18 +106,16 @@ Each step includes unit tests where there is logic to test.
   different when waning vs when waxing. Draw the moon by calculating a mask,
   and overlaying the appropriate shape of the full moon image over the new moon
   image.
-- [ ] 1.6 **Bat drawing.** An original bat drawn on a Canvas, with flapping wings
+- [x] 1.6 **Bat drawing.** An original bat drawn on a Canvas, with flapping wings
   and adjustable position, size and heading. Done when previews and a phone show
   a smooth flap. Bats will always be drawn facing directly out of the phone;
   heading is only an indicator of where the bat is moving next. Use placeholder
   bats until original bat graphics are available.
-  *Code, tests and rendered frames are done; waiting for the phone check.*
 - [x] 1.7 **Roaming flight.** A frame-rate independent flock model in which bats
   wander randomly and stay on screen. Render it with the bat drawing.
-- [ ] 1.8 **Hovering.** Each touch attracts a share of the bats, which circle it
+- [x] 1.8 **Hovering.** Each touch attracts a share of the bats, which circle it
   and follow it. Rebalance as fingers arrive and leave, keeping some roaming.
   Make sure bats stay visible around a fingertip.
-  *Code and tests are done; waiting for the phone check of visibility.*
 - [x] 1.9 **Selection swarm.** On `Chosen`, every bat drops its path and hovers
   around the chosen point. Remove the temporary markers from all of the
   points that were not chosen.

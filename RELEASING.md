@@ -83,7 +83,7 @@ make release
 **This publishes straight away.** It raises `versionCode` and the last part of
 `versionName` in `app/build.gradle.kts`, runs the tests and lint, and builds
 `bat-chooser.apk` and `bat-chooser.apk.sha256`. It then commits and tags the new
-version, pushes `main` and the tag, and makes a GitHub pre-release with both
+version, pushes `main` and the tag, and makes a stable GitHub release with both
 files.
 
 If the push or the GitHub release fails, fix the cause and run `make publish`.

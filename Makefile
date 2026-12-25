@@ -44,7 +44,7 @@ release:
 	git tag -a -m "Release $$new_name" "v$$new_name"
 	@$(MAKE) --no-print-directory publish
 
-# Pushes the tag for the current version and makes its GitHub pre-release. Run
+# Pushes the tag for the current version and makes its GitHub release. Run
 # this by itself to retry if "make release" fails at this stage.
 publish:
 	@set -e; \
@@ -53,4 +53,4 @@ publish:
 	sha256sum -c $(APK).sha256; \
 	git push --atomic origin main "$$tag"; \
 	$(GH) release create "$$tag" $(APK) $(APK).sha256 \
-		--verify-tag --prerelease --title "$$tag" --generate-notes
+		--verify-tag --title "$$tag" --generate-notes

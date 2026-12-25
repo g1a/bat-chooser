@@ -40,11 +40,3 @@ fun DrawScope.drawTree(color: Color, base: Offset, height: Float) {
     drawLine(color, fork, base + Offset(-height * 0.3f, -height), width, StrokeCap.Round)
     drawLine(color, fork, base + Offset(height * 0.3f, -height), width, StrokeCap.Round)
 }
-
-/** A "v" shaped bat, posed as [batOutline] describes. */
-fun DrawScope.drawBat(color: Color, bat: Bat) {
-    val (left, body, right) = batOutline(bat).map { Offset(it.x, it.y) }
-    val width = bat.span * 0.14f
-    drawLine(color, left, body, width, StrokeCap.Round)
-    drawLine(color, body, right, width, StrokeCap.Round)
-}

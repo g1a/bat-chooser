@@ -2,12 +2,17 @@ package io.g1a.batchooser
 
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.sin
 
 /** Wing beats per second. */
 const val FLAPS_PER_SECOND = 4f
 
-private const val MAX_LEAN = (PI / 9).toFloat()
+// In degrees. The wings are drawn raised, so they swing around a lower angle.
+private const val MAX_LEAN = 20f
+private const val WING_REST = -30f
+private const val WING_SWING = 40f
+
+/** How far the body rises and falls, as a fraction of the span. */
+private const val BOB = 0.04f
 
 /**
  * One bat, always seen face on.
@@ -20,19 +25,21 @@ private const val MAX_LEAN = (PI / 9).toFloat()
  */
 data class Bat(val position: Point, val span: Float, val heading: Float, val flap: Float)
 
-/** The placeholder "v": left wing tip, body, right wing tip. */
-fun batOutline(bat: Bat): List<Point> {
+/**
+ * How to hold the bat's artwork.
+ *
+ * @param lean how far the whole bat tips over, in degrees clockwise.
+ * @param wingLift how far each wing is turned up from how it is drawn, in degrees.
+ * @param bob how far the bat sits below [Bat.position], in pixels.
+ */
+data class BatPose(val lean: Float, val wingLift: Float, val bob: Float)
+
+fun batPose(bat: Bat): BatPose {
     // 1 with the wings fully up, -1 fully down.
     val lift = cos(2 * PI.toFloat() * bat.flap)
-    val lean = MAX_LEAN * cos(bat.heading)
-    // The wings look shorter the further they are from level.
-    val reach = bat.span * (0.5f - 0.08f * lift * lift)
-    val bodyY = bat.span * 0.08f * (1f + lift)
-    val tipY = -bat.span * 0.22f * lift
-    return listOf(Point(-reach, tipY), Point(0f, bodyY), Point(reach, tipY)).map {
-        Point(
-            bat.position.x + it.x * cos(lean) - it.y * sin(lean),
-            bat.position.y + it.x * sin(lean) + it.y * cos(lean),
-        )
-    }
+    return BatPose(
+        lean = MAX_LEAN * cos(bat.heading),
+        wingLift = WING_REST + WING_SWING * lift,
+        bob = bat.span * BOB * lift,
+    )
 }

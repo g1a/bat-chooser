@@ -158,11 +158,11 @@ Each step includes unit tests where there is logic to test.
 
 - [ ] 3.1 **Account.** The user registers and verifies a Play Console account,
   and checks what personal details Google will display publicly. If doing this,
-  use it for step 18 too instead of opening a second account.
+  use it for step 2.6 too instead of opening a second account.
 - [ ] 3.2 **Store assets.** Icon, feature graphic, at least two phone
   screenshots, short and full descriptions. Check current image sizes.
 - [ ] 3.3 **App bundle and declarations.** Build a signed `.aab`, check the
-  current target API requirement, set up Play App Signing (choose the step 16
+  current target API requirement, set up Play App Signing (choose the step 2.4
   key if GitHub and Play installs should update each other), and complete the
   privacy policy, Data safety, ads, target audience and content rating forms.
   Including children in the audience triggers the Families policy.

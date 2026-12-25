@@ -153,15 +153,11 @@ Each step includes unit tests where there is logic to test.
   tag a version and attach the signed APK and its SHA-256 checksum. Add install
   instructions to the README. Done when a second phone installs it from the
   release page.
-- [ ] 2.6 **Developer verification.** Recheck the current rules. The user
-  decides whether to open a full account and register the application ID and
-  signing key fingerprint.
 
 ### Google Play (only if the user decides to publish there)
 
-- [ ] 3.1 **Account.** The user registers and verifies a Play Console account,
-  and checks what personal details Google will display publicly. If doing this,
-  use it for step 2.6 too instead of opening a second account.
+- [x] 3.1 **Account.** The user registers and verifies a Play Console account,
+  and checks what personal details Google will display publicly.
 - [ ] 3.2 **Store assets.** Icon, feature graphic, at least two phone
   screenshots, short and full descriptions. Check current image sizes.
 - [ ] 3.3 **App bundle and declarations.** Build a signed `.aab`, check the

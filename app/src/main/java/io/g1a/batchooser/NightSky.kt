@@ -28,13 +28,14 @@ fun NightSky(
 ) {
     val full = colorResource(R.color.full_moon)
     val new = colorResource(R.color.new_moon)
-    val tree = colorResource(R.color.tree)
+    val treeArt = rememberTreeArt()
     val art = rememberBatArt()
     Canvas(modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
         val moonCenter = Offset(size.width * 0.5f, size.height * 0.22f)
         drawMoon(moon, full, new, moonCenter, size.width * 0.2f)
-        trees.forEach { (x, y, height) ->
-            drawTree(tree, Offset(size.width * x, size.height * y), size.width * height)
+        trees.forEachIndexed { i, (x, y, height) ->
+            val base = Offset(size.width * x, size.height * y)
+            drawTree(treeArt[i % treeArt.size], base, size.width * height)
         }
         // Read while drawing, so that a new frame only redraws.
         bats().forEach { drawBat(art, it) }
@@ -56,15 +57,18 @@ private fun NightSkyPreview() {
 private fun PlaceholdersPreview() {
     val full = colorResource(R.color.full_moon)
     val new = colorResource(R.color.new_moon)
-    val tree = colorResource(R.color.tree)
+    val treeArt = rememberTreeArt()
     val art = rememberBatArt()
     Canvas(Modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
-        val unit = size.width / 4
+        val unit = size.width / 5
         val middle = size.height / 2
         drawMoonDisc(full, Offset(unit * 0.5f, middle), unit * 0.35f)
         drawMoonDisc(new, Offset(unit * 1.5f, middle), unit * 0.35f)
-        drawTree(tree, Offset(unit * 2.5f, size.height * 0.9f), size.height * 0.8f)
-        drawBat(art, Bat(Point(unit * 3.5f, middle), unit * 0.7f, heading = 1.57f, flap = 0f))
+        treeArt.forEachIndexed { i, shape ->
+            val base = Offset(unit * (i + 2.5f), size.height * 0.9f)
+            drawTree(shape, base, size.height * 0.8f)
+        }
+        drawBat(art, Bat(Point(unit * 4.5f, middle), unit * 0.7f, heading = 1.57f, flap = 0f))
     }
 }
 

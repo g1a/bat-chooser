@@ -3,7 +3,6 @@ package io.g1a.batchooser
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 
@@ -30,13 +29,4 @@ fun DrawScope.drawMoon(moon: Moon, full: Color, new: Color, center: Offset, radi
         mask.close()
         clipPath(mask) { drawMoonDisc(full, center, radius) }
     }
-}
-
-/** A "Y" shaped tree standing on [base]. */
-fun DrawScope.drawTree(color: Color, base: Offset, height: Float) {
-    val fork = base + Offset(0f, -height * 0.5f)
-    val width = height * 0.12f
-    drawLine(color, base, fork, width, StrokeCap.Round)
-    drawLine(color, fork, base + Offset(-height * 0.3f, -height), width, StrokeCap.Round)
-    drawLine(color, fork, base + Offset(height * 0.3f, -height), width, StrokeCap.Round)
 }

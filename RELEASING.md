@@ -75,6 +75,8 @@ Commit your work on `main`, check that `gh auth status` shows you are logged in,
 then:
 
 ```bash
+export JAVA_HOME=/opt/android-studio/jbr
+export ANDROID_HOME="$HOME/Android/Sdk"
 make release
 ```
 

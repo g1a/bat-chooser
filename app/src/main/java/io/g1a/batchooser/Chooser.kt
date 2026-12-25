@@ -2,8 +2,11 @@ package io.g1a.batchooser
 
 import kotlin.random.Random
 
-/** How long players have to join, and how long the moon takes to wax again. */
-const val COUNTDOWN_MILLIS = 5_000L
+/** How long players have to join, while the moon wanes. */
+const val JOIN_MILLIS = 5_000L
+
+/** How long the moon takes to wax again, once the bats are gone. */
+const val WAX_MILLIS = 2_000L
 
 /** Where the game is. Fingers are identified by their pointer IDs. */
 sealed interface ChooserState {
@@ -76,7 +79,7 @@ class Chooser(private val random: Random, private val clock: () -> Long) {
                     if (left.isEmpty()) ChooserState.Idle else state.copy(fingers = left)
                 }
                 ChooserEvent.Tick ->
-                    if (hasElapsed(state.startMillis)) {
+                    if (hasElapsed(state.startMillis, JOIN_MILLIS)) {
                         ChooserState.Chosen(state.fingers.random(random))
                     } else {
                         state
@@ -92,7 +95,7 @@ class Chooser(private val random: Random, private val clock: () -> Long) {
             ChooserState.Departing ->
                 if (event == ChooserEvent.BatsGone) ChooserState.Waxing(clock()) else state
             is ChooserState.Waxing ->
-                if (event == ChooserEvent.Tick && hasElapsed(state.startMillis)) {
+                if (event == ChooserEvent.Tick && hasElapsed(state.startMillis, WAX_MILLIS)) {
                     ChooserState.Returning
                 } else {
                     state
@@ -102,5 +105,6 @@ class Chooser(private val random: Random, private val clock: () -> Long) {
         }
     }
 
-    private fun hasElapsed(startMillis: Long) = clock() - startMillis >= COUNTDOWN_MILLIS
+    private fun hasElapsed(startMillis: Long, duration: Long) =
+        clock() - startMillis >= duration
 }

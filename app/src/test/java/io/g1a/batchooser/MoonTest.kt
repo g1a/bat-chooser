@@ -9,16 +9,16 @@ import org.junit.Test
 class MoonTest {
     @Test
     fun moonFollowsTheGame() {
-        val half = COUNTDOWN_MILLIS / 2
+        val half = JOIN_MILLIS / 2
         val countdown = ChooserState.Countdown(setOf(0), 100L)
 
         assertEquals(Moon.Full, moonFor(ChooserState.Idle, 0L))
         assertEquals(Moon.Full, moonFor(countdown, 100L))
         assertEquals(Moon(0.5f, waxing = false), moonFor(countdown, 100L + half))
-        assertEquals(Moon(0f, waxing = false), moonFor(countdown, 100L + 2 * COUNTDOWN_MILLIS))
+        assertEquals(Moon(0f, waxing = false), moonFor(countdown, 100L + 2 * JOIN_MILLIS))
         assertEquals(Moon(0f, waxing = false), moonFor(ChooserState.Chosen(0), 0L))
         assertEquals(Moon(0f, waxing = false), moonFor(ChooserState.Departing, 0L))
-        assertEquals(Moon(0.5f, waxing = true), moonFor(ChooserState.Waxing(100L), 100L + half))
+        assertEquals(Moon(0.5f, waxing = true), moonFor(ChooserState.Waxing(100L), 100L + WAX_MILLIS / 2))
         assertEquals(Moon.Full, moonFor(ChooserState.Returning, 0L))
     }
 

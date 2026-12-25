@@ -30,7 +30,7 @@ class ChooserTest {
 
     private fun toChosen() {
         send(FingerDown(7))
-        advance(COUNTDOWN_MILLIS)
+        advance(JOIN_MILLIS)
     }
 
     private fun toDeparting() {
@@ -45,7 +45,7 @@ class ChooserTest {
 
     private fun toReturning() {
         toWaxing()
-        advance(COUNTDOWN_MILLIS)
+        advance(WAX_MILLIS)
     }
 
     private fun assertIgnores(vararg events: ChooserEvent) {
@@ -77,7 +77,7 @@ class ChooserTest {
     @Test
     fun choiceHappensOnlyWhenTheTimeIsUp() {
         send(FingerDown(0))
-        advance(COUNTDOWN_MILLIS - 1)
+        advance(JOIN_MILLIS - 1)
         assertTrue(chooser.state is Countdown)
         advance(1)
         assertEquals(Chosen(0), chooser.state)
@@ -87,7 +87,7 @@ class ChooserTest {
     fun liftedFingerIsNoLongerACandidate() {
         send(FingerDown(0), FingerDown(1), FingerUp(0))
         assertEquals(Countdown(setOf(1), 1_000L), chooser.state)
-        advance(COUNTDOWN_MILLIS)
+        advance(JOIN_MILLIS)
         assertEquals(Chosen(1), chooser.state)
     }
 
@@ -103,7 +103,7 @@ class ChooserTest {
     @Test
     fun choiceComesFromTheRandomSource() {
         send(FingerDown(3), FingerDown(5), FingerDown(8))
-        advance(COUNTDOWN_MILLIS)
+        advance(JOIN_MILLIS)
         assertEquals(Chosen(listOf(3, 5, 8).random(Random(1))), chooser.state)
     }
 
@@ -113,7 +113,7 @@ class ChooserTest {
         val picks = List(300) {
             val game = Chooser(random) { now }
             (0..3).forEach { game.handle(FingerDown(it)) }
-            now += COUNTDOWN_MILLIS
+            now += JOIN_MILLIS
             (game.handle(Tick) as Chosen).finger
         }
         assertEquals(setOf(0, 1, 2, 3), picks.toSet())
@@ -137,10 +137,10 @@ class ChooserTest {
     }
 
     @Test
-    fun waxingTakesAsLongAsTheCountdown() {
+    fun waxingLastsItsOwnDuration() {
         toWaxing()
         assertIgnores(FingerDown(0), FingerUp(0), BatsGone, BatsArrived)
-        advance(COUNTDOWN_MILLIS - 1)
+        advance(WAX_MILLIS - 1)
         assertTrue(chooser.state is Waxing)
         advance(1)
         assertEquals(Returning, chooser.state)

@@ -21,7 +21,7 @@
   "towards" the viewer, and leave by the left, right or top edge, never the
   bottom.
 - Once all bats are off the screen, the moon waxes until full again, taking
-  about as long as the selection delay. Then bats fly in from the left or right,
+  2 seconds. Then bats fly in from the left or right,
   returning to the initial state.
 
 ## Proposed defaults (change if wrong)
@@ -104,7 +104,7 @@ Each step includes unit tests where there is logic to test.
   several fingers on a phone.
 - [x] 1.5 **Moon.** Draw a moon with a phase value from 0 (gone) to 1 (full),
   with previews at several phases. Bind it to the state: full when idle, waning
-  in countdown, gone when chosen, waxing over the same duration. Note that
+  in countdown, gone when chosen, waxing over its own, shorter duration. Note that
   waning and waxing are a separate state variable, as the shape of the moon is
   different when waning vs when waxing. Draw the moon by calculating a mask,
   and overlaying the appropriate shape of the full moon image over the new moon

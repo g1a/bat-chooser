@@ -16,12 +16,13 @@ data class Moon(val fraction: Float, val waxing: Boolean) {
 
 /** The moon to show at time [now], in the same milliseconds as the game clock. */
 fun moonFor(state: ChooserState, now: Long): Moon {
-    fun progress(start: Long) = ((now - start).toFloat() / COUNTDOWN_MILLIS).coerceIn(0f, 1f)
+    fun progress(start: Long, duration: Long) =
+        ((now - start).toFloat() / duration).coerceIn(0f, 1f)
     return when (state) {
         ChooserState.Idle, ChooserState.Returning -> Moon.Full
-        is ChooserState.Countdown -> Moon(1f - progress(state.startMillis), waxing = false)
+        is ChooserState.Countdown -> Moon(1f - progress(state.startMillis, JOIN_MILLIS), waxing = false)
         is ChooserState.Chosen, ChooserState.Departing -> Moon(0f, waxing = false)
-        is ChooserState.Waxing -> Moon(progress(state.startMillis), waxing = true)
+        is ChooserState.Waxing -> Moon(progress(state.startMillis, WAX_MILLIS), waxing = true)
     }
 }
 

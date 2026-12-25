@@ -32,14 +32,14 @@ class GameTest {
     fun roundsCanBeRepeatedWithoutBats() {
         repeat(2) {
             game.pointer(it, Point(0f, 0f), pressed = true)
-            now += COUNTDOWN_MILLIS
+            now += JOIN_MILLIS
             game.tick()
             assertEquals(ChooserState.Chosen(it), game.state)
 
             game.pointer(it, Point(0f, 0f), pressed = false)
             assertTrue(game.state is ChooserState.Waxing)
 
-            now += COUNTDOWN_MILLIS
+            now += JOIN_MILLIS
             game.tick()
             assertEquals(ChooserState.Idle, game.state)
         }
@@ -51,7 +51,7 @@ class GameTest {
         game.pointer(1, Point(3f, 4f), pressed = true)
         assertEquals(setOf(0, 1), game.candidates.keys)
 
-        now += COUNTDOWN_MILLIS
+        now += JOIN_MILLIS
         game.tick()
 
         val chosen = (game.state as ChooserState.Chosen).finger
@@ -62,7 +62,7 @@ class GameTest {
     fun theMoonWaitsForTheBatsToLeave() {
         game.resize(1000f, 2000f)
         game.pointer(0, Point(500f, 500f), pressed = true)
-        now += COUNTDOWN_MILLIS
+        now += JOIN_MILLIS
         game.tick()
         game.pointer(0, Point(500f, 500f), pressed = false)
 
@@ -73,7 +73,7 @@ class GameTest {
         assertTrue(game.state is ChooserState.Waxing)
         assertTrue(game.bats.isEmpty())
 
-        now += COUNTDOWN_MILLIS
+        now += JOIN_MILLIS
         game.tick(1f / 60)
         assertEquals(ChooserState.Returning, game.state)
 
@@ -93,10 +93,10 @@ class GameTest {
         game.resize(1000f, 2000f)
         val steps = listOf<() -> Unit>(
             { press(0) },
-            { now += COUNTDOWN_MILLIS; game.tick(1f / 60) },
+            { now += JOIN_MILLIS; game.tick(1f / 60) },
             { press(0, pressed = false); game.tick(1f / 60) },
             { repeat(10 * 60) { game.tick(1f / 60) } },
-            { now += COUNTDOWN_MILLIS; game.tick(1f / 60) },
+            { now += JOIN_MILLIS; game.tick(1f / 60) },
         )
         for (reached in 1..steps.size) {
             steps.take(reached).forEach { it() }
@@ -129,7 +129,7 @@ class GameTest {
         game.resize(1000f, 2000f)
         repeat(20) { press(it) }
         repeat(60) { game.tick(1f / 60) }
-        now += COUNTDOWN_MILLIS
+        now += JOIN_MILLIS
         repeat(60) { game.tick(1f / 60) }
 
         assertTrue(game.state is ChooserState.Chosen)

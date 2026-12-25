@@ -51,3 +51,7 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 The app collects no data. See the
 [privacy policy](https://g1a.github.io/bat-chooser/privacy.html)
 ([source](PRIVACY.md)). Released under the [MIT License](LICENSE).
+
+The moon is NASA/JPL/USGS image
+[PIA00405](https://commons.wikimedia.org/wiki/File:Full_moon.jpeg) from the
+Galileo spacecraft, which is in the public domain.

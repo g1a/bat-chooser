@@ -10,7 +10,9 @@ Android "first player" chooser. Requirements and task list are in `Plan.md`.
 - Kotlin and Jetpack Compose. Keep state and motion logic free of Android
   dependencies so it can be unit tested on the JVM.
 - Give each visual composable a `@Preview`.
-- Art and animation are original, drawn in code or as vector resources.
+- Art and animation are original, drawn in code or as vector resources. The
+  exception is the moon, a public domain NASA photo; regenerate its images with
+  `tools/make_moon.py`.
 - Dependency versions go in `gradle/libs.versions.toml`.
 
 ## Build

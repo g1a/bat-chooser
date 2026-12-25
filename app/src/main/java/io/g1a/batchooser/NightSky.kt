@@ -26,13 +26,12 @@ fun NightSky(
     moon: Moon = Moon.Full,
     bats: () -> List<Bat> = { emptyList() },
 ) {
-    val full = colorResource(R.color.full_moon)
-    val new = colorResource(R.color.new_moon)
+    val moonArt = rememberMoonArt()
     val treeArt = rememberTreeArt()
     val art = rememberBatArt()
     Canvas(modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
         val moonCenter = Offset(size.width * 0.5f, size.height * 0.22f)
-        drawMoon(moon, full, new, moonCenter, size.width * 0.2f)
+        drawMoon(moon, moonArt, moonCenter, size.width * 0.2f)
         trees.forEachIndexed { i, (x, y, height) ->
             val base = Offset(size.width * x, size.height * y)
             drawTree(treeArt[i % treeArt.size], base, size.width * height)
@@ -51,19 +50,18 @@ private fun NightSkyPreview() {
     NightSky(bats = { flock.bats })
 }
 
-/** The new moon is not on screen yet, so show each piece side by side. */
+/** Each piece of the scene, side by side. */
 @Preview(widthDp = 360, heightDp = 100)
 @Composable
-private fun PlaceholdersPreview() {
-    val full = colorResource(R.color.full_moon)
-    val new = colorResource(R.color.new_moon)
+private fun ScenePiecesPreview() {
+    val moonArt = rememberMoonArt()
     val treeArt = rememberTreeArt()
     val art = rememberBatArt()
     Canvas(Modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
         val unit = size.width / 5
         val middle = size.height / 2
-        drawMoonDisc(full, Offset(unit * 0.5f, middle), unit * 0.35f)
-        drawMoonDisc(new, Offset(unit * 1.5f, middle), unit * 0.35f)
+        drawMoon(Moon.Full, moonArt, Offset(unit * 0.5f, middle), unit * 0.35f)
+        drawMoon(Moon(0f, waxing = false), moonArt, Offset(unit * 1.5f, middle), unit * 0.35f)
         treeArt.forEachIndexed { i, shape ->
             val base = Offset(unit * (i + 2.5f), size.height * 0.9f)
             drawTree(shape, base, size.height * 0.8f)
@@ -76,15 +74,14 @@ private fun PlaceholdersPreview() {
 @Preview(widthDp = 360, heightDp = 144)
 @Composable
 private fun MoonPhasesPreview() {
-    val full = colorResource(R.color.full_moon)
-    val new = colorResource(R.color.new_moon)
+    val moonArt = rememberMoonArt()
     Canvas(Modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
         val unit = size.width / 5
         listOf(false, true).forEachIndexed { row, waxing ->
             val fractions = listOf(1f, 0.75f, 0.5f, 0.25f, 0f)
             (if (waxing) fractions.reversed() else fractions).forEachIndexed { i, fraction ->
                 val center = Offset(unit * (i + 0.5f), size.height * (0.25f + 0.5f * row))
-                drawMoon(Moon(fraction, waxing), full, new, center, unit * 0.4f)
+                drawMoon(Moon(fraction, waxing), moonArt, center, unit * 0.4f)
             }
         }
     }

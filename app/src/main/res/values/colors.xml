@@ -1,7 +1,6 @@
 <resources>
     <color name="night_sky">#FF4C5060</color>
     <color name="full_moon">#FFE8E8EA</color>
-    <color name="new_moon">#FF575B6B</color>
     <color name="tree">#FF373A47</color>
     <color name="bat">#FF0B0B0E</color>
 </resources>

@@ -129,7 +129,7 @@ Each step includes unit tests where there is logic to test.
   at normal size and resume roaming, ending in `Idle`.
 - [x] 1.12 **Lifecycle and edge cases.** Pause and resume, screen size changes,
   cancelled gestures, and more fingers than the device supports.
-- [ ] 1.13 **Tuning and polish.** With the user on a phone, tune timing, bat
+- [x] 1.13 **Tuning and polish.** With the user on a phone, tune timing, bat
   count, speeds and sizes; check for dropped frames; finalize the app icon;
   update the README.
 
@@ -149,7 +149,7 @@ Each step includes unit tests where there is logic to test.
   means installed copies cannot be updated. Read its passwords from untracked
   settings. Done when `./gradlew assembleRelease` produces a signed APK that
   installs on a phone.
-- [ ] 2.5 **GitHub release.** With the user's approval, push the repository,
+- [x] 2.5 **GitHub release.** With the user's approval, push the repository,
   tag a version and attach the signed APK and its SHA-256 checksum. Add install
   instructions to the README. Done when a second phone installs it from the
   release page.

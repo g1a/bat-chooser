@@ -24,13 +24,6 @@ moon wanes, and when it is gone the bats gather around the first player.
 
 Each release includes a `.sha256` file for checking the download.
 
-## Status
-
-The game is playable with placeholder graphics: bats roam, hover around
-fingers, swarm the chosen one, fly off and return. Tuning and release are
-still to come. See [Plan.md](Plan.md) for the requirements and development
-plan.
-
 ## Building
 
 See [AndroidStudio.md](AndroidStudio.md). With the Android SDK already set up:

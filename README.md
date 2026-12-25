@@ -5,6 +5,8 @@ An Android "first player" chooser: it decides who goes first in a game.
 Everyone puts a finger on the screen. Bats flock to each finger while the full
 moon wanes, and when it is gone the bats gather around the first player.
 
+<img src="docs/gameplay.gif" alt="A round of Bat Chooser" width="360">
+
 ## How to play
 
 1. Everyone puts a finger on the screen and holds it there. The first touch

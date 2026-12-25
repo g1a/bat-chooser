@@ -1,4 +1,4 @@
-.PHONY: deploy release publish
+.PHONY: deploy remove-deployment release publish
 
 export JAVA_HOME ?= /opt/android-studio/jbr
 export ANDROID_HOME ?= $(HOME)/Android/Sdk
@@ -11,6 +11,10 @@ APK = bat-chooser.apk
 
 deploy:
 	$(GRADLE) installDebug
+
+# Uninstalls the debug build. The release build is left alone.
+remove-deployment:
+	$(GRADLE) uninstallDebug
 
 # Raises versionCode by one and the last part of versionName, builds the signed
 # APK and its checksum, commits and tags the new version, then publishes it.

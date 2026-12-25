@@ -46,6 +46,16 @@ export PATH="$JAVA_HOME/bin:$PATH"  # apksigner needs java
 A file named `app-release-unsigned.apk` means `keystore.properties` was not
 found.
 
+## Privacy policy page
+
+The app and README link to <https://g1a.github.io/bat-chooser/privacy.html>,
+served from `docs/`. To publish it, push `main`, then on GitHub open
+**Settings > Pages** and deploy from the `main` branch, `/docs` folder. Check
+that the link works without signing in **before** releasing.
+
+`PRIVACY.md`, the `about_privacy` string and `docs/privacy.html` must say the
+same thing; the unit tests check this.
+
 ## Publishing
 
 ```bash

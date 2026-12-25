@@ -59,7 +59,6 @@ fun AboutScreen(version: String, onClose: () -> Unit, modifier: Modifier = Modif
     BackHandler(onBack = onClose)
     val color = colorResource(R.color.full_moon)
     val uris = LocalUriHandler.current
-    val url = stringResource(R.string.about_contact_url)
 
     @Composable
     fun Body(text: String, modifier: Modifier = Modifier) =
@@ -72,6 +71,16 @@ fun AboutScreen(version: String, onClose: () -> Unit, modifier: Modifier = Modif
         color = color,
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
+    )
+
+    @Composable
+    fun Link(url: String) = Text(
+        url,
+        // There may be no browser to open it, so the address is shown too.
+        Modifier.clickable { runCatching { uris.openUri(url) } }.padding(vertical = 12.dp),
+        color = color,
+        fontSize = 16.sp,
+        textDecoration = TextDecoration.Underline,
     )
 
     Column(
@@ -93,20 +102,14 @@ fun AboutScreen(version: String, onClose: () -> Unit, modifier: Modifier = Modif
         Body(stringResource(R.string.about_author))
 
         Heading(stringResource(R.string.about_contact_heading))
-        Text(
-            url,
-            // There may be no browser to open it, so the address is shown too.
-            Modifier.clickable { runCatching { uris.openUri(url) } }.padding(vertical = 12.dp),
-            color = color,
-            fontSize = 16.sp,
-            textDecoration = TextDecoration.Underline,
-        )
+        Link(stringResource(R.string.about_contact_url))
 
         Heading(stringResource(R.string.about_license_heading))
         Body(stringResource(R.string.about_license))
 
         Heading(stringResource(R.string.about_privacy_heading))
         Body(stringResource(R.string.about_privacy))
+        Link(stringResource(R.string.about_privacy_url))
 
         Text(
             stringResource(R.string.close),

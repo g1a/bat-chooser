@@ -29,5 +29,6 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 
 ## Privacy and license
 
-The app collects no data. See the [privacy policy](PRIVACY.md). Released under
-the [MIT License](LICENSE).
+The app collects no data. See the
+[privacy policy](https://g1a.github.io/bat-chooser/privacy.html)
+([source](PRIVACY.md)). Released under the [MIT License](LICENSE).

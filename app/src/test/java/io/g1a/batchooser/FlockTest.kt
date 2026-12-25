@@ -115,6 +115,37 @@ class FlockTest {
     }
 
     @Test
+    fun touchesMakeHoveringBatsBiggerAndTheRestSmaller() {
+        val flock = flock()
+        val idle = flock.bats.map { it.span }
+        flock.hover(mapOf(0 to left))
+
+        // Four bats hover around one finger; the rest roam.
+        val (big, small) = flock.bats.map { it.span }.partition { it > idle.max() }
+        assertEquals(4, big.size)
+        // A screen is 1000 wide, and idle spans run from 80 to 130.
+        big.forEach { assertTrue(it in 130f..160f) }
+        small.forEach { assertTrue(it in 60f..80f) }
+
+        flock.hover(emptyMap())
+
+        flock.bats.zip(idle).forEach { (bat, span) -> assertEquals(span, bat.span, 0.1f) }
+    }
+
+    @Test
+    fun batsChangeSizeGradually() {
+        val flock = flock()
+        var last = flock.bats
+        repeat(60) {
+            flock.update(1f / 60, mapOf(0 to left))
+            flock.bats.zip(last).forEach { (now, then) ->
+                assertEquals(then.span, now.span, 10f)
+            }
+            last = flock.bats
+        }
+    }
+
+    @Test
     fun batsLeaveGrowingAndNeverByTheBottom() {
         val flock = flock()
         flock.hover(mapOf(0 to Point(500f, 1900f)))

@@ -16,6 +16,15 @@ private const val MAX_FRAME = 0.1f
 
 // Distances are in screen widths, so that every phone looks alike.
 private const val EDGE = 0.12f
+
+// Wing spans. Idle bats vary between the first two. While fingers are down, the
+// bats hovering around them are a little bigger than that, the rest a little
+// smaller. Each change is eased, at this rate per second.
+private const val MIN_SPAN = 0.08f
+private const val MAX_SPAN = 0.13f
+private const val HOVER_SPAN = 0.145f
+private const val ROAM_SPAN = 0.07f
+private const val RESIZE_RATE = 6f
 private const val MIN_SPEED = 0.18f
 private const val MAX_SPEED = 0.38f
 private const val MAX_TURN = 3f
@@ -60,6 +69,9 @@ class Flock(private val random: Random, private val count: Int = 12) {
         var finger: Int? = null
         var angle = 0f
 
+        /** The wing span now, which eases towards what the touches call for. */
+        var size = span
+
         /** How much bigger than usual, and whether it has left the screen. */
         var scale = 1f
         var gone = false
@@ -81,7 +93,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
     /** The bats as they are now. */
     val bats: List<Bat>
         get() = flyers.map {
-            Bat(Point(it.x, it.y), it.span * width * it.scale, it.heading, it.flap)
+            Bat(Point(it.x, it.y), it.size * width * it.scale, it.heading, it.flap)
         }
 
     /** Whether every bat has flown off the screen, or there are none. */
@@ -101,7 +113,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
                     heading = between(-PI.toFloat(), PI.toFloat()),
                     turn = 0f,
                     speed = between(MIN_SPEED, MAX_SPEED),
-                    span = between(0.08f, 0.13f),
+                    span = between(MIN_SPAN, MAX_SPAN),
                     flap = random.nextFloat(),
                     orbit = between(MIN_ORBIT, MAX_ORBIT),
                     spin = if (it % 2 == 0) ORBIT_TURN else -ORBIT_TURN,
@@ -138,6 +150,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
         inSteps(seconds) {
             flyers.forEach { bat ->
                 val target = bat.finger?.let(fingers::getValue)
+                grow(bat, fingers.isNotEmpty())
                 if (target == null) roam(bat) else hover(bat, target)
                 beat(bat)
             }
@@ -167,7 +180,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
                 it.y += sin(it.heading) * speed * STEP
                 it.scale += EXIT_GROWTH * STEP
                 // A little over half the span, to allow for thick wings.
-                val reach = it.span * width * it.scale * 0.6f
+                val reach = it.size * width * it.scale * 0.6f
                 it.gone = it.x < -reach || it.x > width + reach || it.y < -reach
                 beat(it)
             }
@@ -198,6 +211,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
             it.y = between(margin, height - margin)
             val tilt = between(-ENTRY_TILT, ENTRY_TILT)
             it.heading = if (fromLeft) tilt else wrap(PI.toFloat() + tilt)
+            it.size = it.span
             it.scale = 1f
             it.gone = false
             it.entering = true
@@ -215,6 +229,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
     private fun comeBack() {
         leaving = false
         flyers.forEach {
+            it.size = it.span
             it.scale = 1f
             it.gone = false
             it.x = between(EDGE, 1f - EDGE) * width
@@ -228,6 +243,15 @@ class Flock(private val random: Random, private val count: Int = 12) {
             step()
             owed -= STEP
         }
+    }
+
+    private fun grow(bat: Flyer, touched: Boolean) {
+        val wanted = when {
+            bat.finger != null -> HOVER_SPAN
+            touched -> ROAM_SPAN
+            else -> bat.span
+        }
+        bat.size += (wanted - bat.size) * RESIZE_RATE * STEP
     }
 
     private fun beat(bat: Flyer) {
@@ -286,7 +310,7 @@ class Flock(private val random: Random, private val count: Int = 12) {
 
     /** Moves along the heading, without leaving the screen. */
     private fun move(bat: Flyer, distance: Float) {
-        val half = bat.span * width / 2
+        val half = bat.size * width / 2
         val halfHeight = min(half, height / 2)
         bat.x = (bat.x + cos(bat.heading) * distance).coerceIn(half, width - half)
         bat.y = (bat.y + sin(bat.heading) * distance).coerceIn(halfHeight, height - halfHeight)

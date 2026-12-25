@@ -8,6 +8,9 @@
   player.
 - Before any touches, animated bats fly randomly around the display. With each
   touch, some of the bats fly over and hover around that touch point.
+- While there are touch points, the bats hovering around them are a little
+  larger than the largest idle bat (but smaller than bats flying off), and the
+  others are a little smaller than the smallest idle bat.
 - When the player is chosen, all bats abandon their current flight path and
   hover around the selected touch point.
 - Participants have a limited time to touch the screen. A full moon is in the

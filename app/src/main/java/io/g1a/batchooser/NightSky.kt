@@ -12,13 +12,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlin.random.Random
 
-// Positions are fractions of the screen's width and height; sizes of its width.
+// Positions are fractions of the screen's width; so are the heights.
 private val trees = listOf(
-    Triple(0.10f, 0.97f, 0.34f),
-    Triple(0.27f, 1.00f, 0.22f),
-    Triple(0.72f, 0.99f, 0.26f),
-    Triple(0.90f, 0.96f, 0.40f),
+    0.10f to 0.34f,
+    0.27f to 0.22f,
+    0.72f to 0.26f,
+    0.90f to 0.40f,
 )
+
+/** How far the trunks reach into the hill, so that no edge floats on a slope. */
+private const val TREE_SINK = 0.012f
+
 /** The background that fills the whole screen behind everything else. */
 @Composable
 fun NightSky(
@@ -29,11 +33,14 @@ fun NightSky(
     val moonArt = rememberMoonArt()
     val treeArt = rememberTreeArt()
     val art = rememberBatArt()
+    val hillColors = rememberHillColors()
     Canvas(modifier.fillMaxSize().background(colorResource(R.color.night_sky))) {
         val moonCenter = Offset(size.width * 0.5f, size.height * 0.22f)
         drawMoon(moon, moonArt, moonCenter, size.width * 0.2f)
-        trees.forEachIndexed { i, (x, y, height) ->
-            val base = Offset(size.width * x, size.height * y)
+        drawHill(hillColors)
+        val hill = Hill(size.width, size.height)
+        trees.forEachIndexed { i, (x, height) ->
+            val base = Offset(size.width * x, hill.top(x) + size.width * TREE_SINK)
             drawTree(treeArt[i % treeArt.size], base, size.width * height)
         }
         // Read while drawing, so that a new frame only redraws.

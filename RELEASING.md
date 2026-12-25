@@ -29,22 +29,31 @@ keyPassword=...
 `storeFile` must be a full path (`~` is not expanded). `keytool` uses one
 password for both entries.
 
-## Building the APK
+## Making a release
 
-Raise `versionCode` (and usually `versionName`) in `app/build.gradle.kts` for
-every release after the first. Then:
+Commit your work on `main`, check that `gh auth status` shows you are logged in,
+then:
+
+```bash
+make release
+```
+
+**This publishes straight away.** It raises `versionCode` and the last part of
+`versionName` in `app/build.gradle.kts`, runs the tests and lint, and builds
+`bat-chooser.apk` and `bat-chooser.apk.sha256`. It then commits and tags the new
+version, pushes `main` and the tag, and makes a GitHub pre-release with both
+files.
+
+If the push or the GitHub release fails, fix the cause and run `make publish`.
+Do not run `make release` again, which would skip to the next version.
+
+To check the APK's signature:
 
 ```bash
 export JAVA_HOME=/opt/android-studio/jbr
-export ANDROID_HOME="$HOME/Android/Sdk"
 export PATH="$JAVA_HOME/bin:$PATH"  # apksigner needs java
-./gradlew testDebugUnitTest lintDebug assembleRelease
-"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs \
-  app/build/outputs/apk/release/app-release.apk
+"$HOME"/Android/Sdk/build-tools/*/apksigner verify --print-certs bat-chooser.apk
 ```
-
-A file named `app-release-unsigned.apk` means `keystore.properties` was not
-found.
 
 ## Privacy policy page
 
@@ -55,13 +64,3 @@ that the link works without signing in **before** releasing.
 
 `PRIVACY.md`, the `about_privacy` string and `docs/privacy.html` must say the
 same thing; the unit tests check this.
-
-## Publishing
-
-```bash
-cp app/build/outputs/apk/release/app-release.apk bat-chooser.apk
-sha256sum bat-chooser-0.1.apk > bat-chooser.apk.sha256
-```
-
-Tag the commit `v0.1`, push it, and attach both files to a GitHub release for
-the tag.

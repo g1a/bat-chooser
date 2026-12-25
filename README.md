@@ -15,8 +15,6 @@ moon wanes, and when it is gone the bats gather around the first player.
 
 ## Install
 
-There is no release yet. Once there is:
-
 1. On the phone (Android 8.0 or later), download the `.apk` from the
    [releases page](https://github.com/g1a/bat-chooser/releases).
 2. Open it. If Android asks, allow your browser or file manager to install

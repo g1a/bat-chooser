@@ -137,7 +137,7 @@ Each step includes unit tests where there is logic to test.
   method, license, and the privacy policy (no data collected, shared or
   stored; no ads; no purchases). Touching the button must not start the timer.
   Ask the user which name and contact to publish.
-- [ ] 2.2 **Privacy policy page.** The same text as `PRIVACY.md`, published at a
+- [x] 2.2 **Privacy policy page.** The same text as `PRIVACY.md`, published at a
   public web page (for example GitHub Pages) with no login and not a PDF. Link
   it from the About screen and README.
 - [x] 2.3 **License.** Release under MIT and add `LICENSE` file.

@@ -1,0 +1,4 @@
+<resources>
+    <!-- Tells the debug build apart from the release on the launcher. -->
+    <string name="app_name">Bat Chooser (debug)</string>
+</resources>

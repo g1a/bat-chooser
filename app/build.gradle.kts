@@ -42,6 +42,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // So a debug build can be installed beside the release, which is
+            // signed with a different key.
+            applicationIdSuffix = ".debug"
+        }
         release {
             // Without the settings the APK is built unsigned.
             signingConfig = signingConfigs.findByName("release")

@@ -141,7 +141,7 @@ Each step includes unit tests where there is logic to test.
   public web page (for example GitHub Pages) with no login and not a PDF. Link
   it from the About screen and README.
 - [x] 2.3 **License.** Release under MIT and add `LICENSE` file.
-- [ ] 2.4 **Release signing.** Confirm the application ID is final. The user
+- [x] 2.4 **Release signing.** Confirm the application ID is final. The user
   creates a release keystore outside the repository and backs it up; losing it
   means installed copies cannot be updated. Read its passwords from untracked
   settings. Done when `./gradlew assembleRelease` produces a signed APK that

@@ -59,8 +59,8 @@ same thing; the unit tests check this.
 ## Publishing
 
 ```bash
-cp app/build/outputs/apk/release/app-release.apk bat-chooser-0.1.apk
-sha256sum bat-chooser-0.1.apk > bat-chooser-0.1.apk.sha256
+cp app/build/outputs/apk/release/app-release.apk bat-chooser.apk
+sha256sum bat-chooser-0.1.apk > bat-chooser.apk.sha256
 ```
 
 Tag the commit `v0.1`, push it, and attach both files to a GitHub release for

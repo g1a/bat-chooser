@@ -36,7 +36,7 @@ See [AndroidStudio.md](AndroidStudio.md). With the Android SDK already set up:
 ```bash
 export JAVA_HOME=/opt/android-studio/jbr
 export ANDROID_HOME="$HOME/Android/Sdk"
-./gradlew assembleDebug
+make deploy
 ```
 
 ## Layout
